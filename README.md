@@ -1,8 +1,8 @@
-# musee-vr
+﻿# musee-vr
 
 Musée virtuel en VR – Nuit de l'Info 2026
 
-**Site en ligne :** https://hjoseph-afk.github.io/musee-vr/
+**Site en ligne :** https://musee-vr-ndi2026.github.io/musee-vr/
 
 Fonctionne sur PC (ZQSD + souris), téléphone et casque VR (bouton « VR » en bas à droite).
 Fait avec [A-Frame](https://aframe.io) (WebXR, dans le navigateur).
