@@ -1,8 +1,9 @@
 """Outils partagés : config (.env), connexion PostgreSQL, appels à l'API d'IA (Mistral ou NVIDIA)."""
 import os
+import ssl
 import time
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import httpx
 import pg8000.native
@@ -46,14 +47,17 @@ def cle_api() -> str:
 
 
 def connexion() -> pg8000.native.Connection:
-    """Ouvre une connexion à PostgreSQL à partir de DATABASE_URL (dans .env)."""
+    """Ouvre une connexion à PostgreSQL à partir de DATABASE_URL (.env en local,
+    réglages secrets sur Render). Base en ligne (Neon…) -> connexion chiffrée SSL."""
     u = urlparse(os.environ["DATABASE_URL"])
+    en_local = u.hostname in ("localhost", "127.0.0.1")
     return pg8000.native.Connection(
-        user=u.username,
-        password=u.password,
+        user=unquote(u.username or ""),
+        password=unquote(u.password or ""),
         host=u.hostname,
         port=u.port or 5432,
         database=u.path.lstrip("/"),
+        ssl_context=None if en_local else ssl.create_default_context(),
     )
 
 

@@ -10,7 +10,11 @@ Routes :
                       renvoie {"reponse": "...", "sources": [...]}
   Doc interactive : http://localhost:8001/docs
 """
-from fastapi import FastAPI, HTTPException
+import os
+import time
+from collections import defaultdict, deque
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -21,19 +25,41 @@ SCORE_MINIMUM = 0.2   # en dessous, la question n'a rien à voir avec le musée
 HORS_SUJET = ("Je suis le guide du musée : je ne peux répondre qu'aux questions "
               "sur les œuvres, les artistes et les mouvements présentés ici.")
 
-app = FastAPI(title="Guide du musée VR (RAG Mistral + PostgreSQL)")
+# Limites anti-abus (l'API est publique : elles protègent le quota NVIDIA)
+LIMITE_PAR_PERSONNE = int(os.getenv("LIMITE_PAR_PERSONNE", "8"))   # questions / minute / visiteur
+LIMITE_TOTALE = int(os.getenv("LIMITE_TOTALE", "60"))              # questions / minute pour tout le monde
 
-# Le musée (en local ou sur GitHub Pages) a le droit d'appeler l'API
+app = FastAPI(title="Guide du musée VR (RAG + PostgreSQL)")
+
+# Sites qui ont le droit d'appeler l'API (on peut en ajouter via CORS_ORIGINS, séparés par des virgules)
+ORIGINES = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://musee-vr-ndi2026.github.io",
+] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
-        "https://musee-vr-ndi2026.github.io",
-    ],
+    allow_origins=ORIGINES,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+_historique: dict[str, deque] = defaultdict(deque)
+
+
+def verifier_limite(request: Request):
+    """Refuse (429) si un visiteur ou l'ensemble des visiteurs posent trop de questions."""
+    maintenant = time.monotonic()
+    ip = (request.headers.get("x-forwarded-for") or request.client.host or "?").split(",")[0].strip()
+    for cle, limite in ((ip, LIMITE_PAR_PERSONNE), ("*", LIMITE_TOTALE)):
+        h = _historique[cle]
+        while h and maintenant - h[0] > 60:
+            h.popleft()
+        if len(h) >= limite:
+            raise HTTPException(status_code=429, detail="Trop de questions d'un coup : réessaie dans une minute.")
+    _historique[ip].append(maintenant)
+    _historique["*"].append(maintenant)
 
 CONSIGNE = (
     "Tu es le guide d'un musée virtuel. Réponds en français, de façon claire et "
@@ -69,6 +95,12 @@ def chercher(vecteur: list[float], oeuvre_id: str | None):
             for l in lignes]
 
 
+@app.get("/")
+def accueil():
+    """Page d'accueil (sert aussi à Render pour vérifier que l'API est en vie)."""
+    return {"guide": "en ligne", "doc": "/docs"}
+
+
 @app.get("/sante")
 def sante():
     con = connexion()
@@ -80,7 +112,8 @@ def sante():
 
 
 @app.post("/question")
-def question(q: Question):
+def question(q: Question, request: Request):
+    verifier_limite(request)
     try:
         vecteur = embeddings([q.question], "query")[0]                     # 1. question -> vecteur
         morceaux = chercher(vecteur, q.oeuvre_id)                    # 2. recherche dans PostgreSQL

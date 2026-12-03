@@ -1,0 +1,22 @@
+# Déploiement de l'API du guide (dossier rag/) sur Render.
+# Render lit ce fichier via « New → Blueprint ». Les secrets (clé NVIDIA, adresse de la base)
+# ne sont PAS ici : Render les demande au moment de la création (sync: false).
+services:
+  - type: web
+    name: musee-vr-guide
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: rag
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FOURNISSEUR
+        value: nvidia
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
