@@ -1,0 +1,16 @@
+[
+  {
+    "numero": 1,
+    "debut": 2026,
+    "fin": 2029,
+    "titre": "L'IA sort de l'écran",
+    "actif": true,
+    "couleurMur": "#eeeeec",
+    "couleurSol": "#8a8a88",
+    "accent": "#4fc3f7"
+  },
+  { "numero": 2, "debut": 2030, "fin": 2033, "titre": "À définir", "actif": false, "accent": "#64b5f6" },
+  { "numero": 3, "debut": 2034, "fin": 2037, "titre": "À définir", "actif": false, "accent": "#7986cb" },
+  { "numero": 4, "debut": 2038, "fin": 2041, "titre": "À définir", "actif": false, "accent": "#9575cd" },
+  { "numero": 5, "debut": 2042, "fin": 2046, "titre": "À définir", "actif": false, "accent": "#ba68c8" }
+]
