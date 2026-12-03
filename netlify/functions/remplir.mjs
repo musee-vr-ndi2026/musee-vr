@@ -92,6 +92,47 @@ function fabriquerMorceaux(periodes, technologies) {
   return morceaux;
 }
 
+// Catalogue des objets (data/objets.json) : { numero, salle (thème), nom, statut, description }
+const STATUTS = {
+  "existant": "Cela existe déjà aujourd'hui.",
+  "prototype ou en développement": "C'est un prototype, encore en développement.",
+  "scénario futur": "C'est un scénario imaginé pour le futur : cela n'existe pas encore.",
+};
+// « Réacteur à fusion compact » -> « reacteur-a-fusion-compact » (identifiant pour oeuvre_id)
+const identifiant = (nom) => nom.replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
+
+function morceauxObjets(objets) {
+  const morceaux = objets.map((o) => ({
+    oeuvre_id: identifiant(o.nom),
+    source: "objets.json",
+    contenu: [
+      `${o.nom} (salle « ${o.salle} » du Musée 2046, objet n°${o.numero}).`,
+      STATUTS[o.statut] || `Statut : ${o.statut}.`,
+      o.description,
+    ].join("\n"),
+  }));
+  // Une fiche par salle thématique : la liste de ses objets
+  const salles = [...new Set(objets.map((o) => o.salle))];
+  for (const s of salles) {
+    const liste = objets.filter((o) => o.salle === s).map((o) => o.nom);
+    morceaux.push({
+      oeuvre_id: null,
+      source: "objets.json",
+      contenu: `Salle « ${s} » du Musée 2046 : ${liste.length} objets exposés : ${liste.join(", ")}.`,
+    });
+  }
+  // Vue d'ensemble des salles thématiques
+  morceaux.push({
+    oeuvre_id: null,
+    source: "objets.json",
+    contenu: `Le Musée 2046 expose ${objets.length} objets répartis en ${salles.length} salles thématiques : ` +
+      `${salles.join(", ")}. Chaque objet est soit déjà existant, soit un prototype en développement, ` +
+      `soit un scénario imaginé pour le futur.`,
+  });
+  return morceaux;
+}
+
 // Textes -> vecteurs de 1024 nombres (par paquets de 32)
 async function vecteurs(textes) {
   const resultat = [];
@@ -122,11 +163,12 @@ async function vecteurs(textes) {
 
 export default async (req) => {
   try {
-    const [periodes, technologies] = await Promise.all([
+    const [periodes, technologies, objets] = await Promise.all([
       lireDonnees(req, "/data/periodes.json"),
       lireDonnees(req, "/data/technologies.json"),
+      lireDonnees(req, "/data/objets.json"),
     ]);
-    const morceaux = fabriquerMorceaux(periodes, technologies);
+    const morceaux = [...fabriquerMorceaux(periodes, technologies), ...morceauxObjets(objets)];
 
     // GET = aperçu, sans rien modifier
     if (req.method === "GET") {

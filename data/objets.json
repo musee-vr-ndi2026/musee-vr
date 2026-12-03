@@ -1,0 +1,352 @@
+[
+  {
+    "numero": 1,
+    "salle": "Énergie",
+    "nom": "Réacteur à fusion compact",
+    "statut": "prototype ou en développement",
+    "description": "Voici un anneau où un plasma brûlant est maintenu par de puissants aimants. La fusion cherche à reproduire sur Terre la source d'énergie du Soleil."
+  },
+  {
+    "numero": 2,
+    "salle": "Énergie",
+    "nom": "Batterie à électrolyte solide",
+    "statut": "prototype ou en développement",
+    "description": "Dans cette batterie, un solide remplace le liquide habituel. On en attend plus d'autonomie et une meilleure sécurité."
+  },
+  {
+    "numero": 3,
+    "salle": "Énergie",
+    "nom": "Panneau solaire souple en pérovskite",
+    "statut": "prototype ou en développement",
+    "description": "Ce film léger transforme la lumière en électricité et peut épouser des surfaces courbes. Sa durée de vie reste un grand défi."
+  },
+  {
+    "numero": 4,
+    "salle": "Énergie",
+    "nom": "Éolienne flottante en mer",
+    "statut": "existant",
+    "description": "Posée sur des flotteurs et ancrée au fond, cette éolienne s'installe au large. Elle capte le vent là où l'eau est trop profonde pour une fondation fixe."
+  },
+  {
+    "numero": 5,
+    "salle": "Énergie",
+    "nom": "Route à recharge sans fil",
+    "statut": "prototype ou en développement",
+    "description": "Des bobines cachées sous la chaussée transmettent de l'énergie aux véhicules équipés. L'idée : recharger en roulant."
+  },
+  {
+    "numero": 6,
+    "salle": "Énergie",
+    "nom": "Réservoir d'hydrogène vert",
+    "statut": "existant",
+    "description": "Il stocke un hydrogène produit à partir d'eau et d'électricité renouvelable. Cette réserve peut servir plus tard à l'industrie ou aux transports."
+  },
+  {
+    "numero": 7,
+    "salle": "Énergie",
+    "nom": "Câble supraconducteur",
+    "statut": "prototype ou en développement",
+    "description": "Très refroidi, ce câble conduit le courant continu sans résistance. Il peut transporter beaucoup de puissance dans peu de place."
+  },
+  {
+    "numero": 8,
+    "salle": "Énergie",
+    "nom": "Boîtier de micro-réseau domestique",
+    "statut": "existant",
+    "description": "Ce boîtier répartit l'énergie entre panneaux, batterie et appareils. Certains systèmes permettent à la maison de fonctionner pendant une coupure."
+  },
+  {
+    "numero": 9,
+    "salle": "Énergie",
+    "nom": "Dalle qui récupère l'énergie des pas",
+    "statut": "existant",
+    "description": "Chaque pas enfonce légèrement la dalle et produit un peu d'électricité. De quoi alimenter de petits usages, comme un éclairage ou un capteur."
+  },
+  {
+    "numero": 10,
+    "salle": "Énergie",
+    "nom": "Satellite solaire orbital",
+    "statut": "scénario futur",
+    "description": "Ce satellite imagine capter le Soleil dans l'espace. L'énergie serait ensuite envoyée vers la Terre sans fil."
+  },
+  {
+    "numero": 11,
+    "salle": "Informatique et IA",
+    "nom": "Ordinateur quantique",
+    "statut": "prototype ou en développement",
+    "description": "Ce lustre doré sert surtout à refroidir une puce quantique près du zéro absolu. Ces machines visent certains calculs très particuliers."
+  },
+  {
+    "numero": 12,
+    "salle": "Informatique et IA",
+    "nom": "Casque d'interface cerveau-machine",
+    "statut": "prototype ou en développement",
+    "description": "Ses capteurs mesurent l'activité électrique du cerveau. Un logiciel la traduit en commandes simples, sans lire les pensées."
+  },
+  {
+    "numero": 13,
+    "salle": "Informatique et IA",
+    "nom": "Robot assistant domestique",
+    "statut": "prototype ou en développement",
+    "description": "Ce robot est conçu pour aider aux tâches de la maison. Saisir des objets variés sans les abîmer reste difficile."
+  },
+  {
+    "numero": 14,
+    "salle": "Informatique et IA",
+    "nom": "Lunettes de réalité augmentée",
+    "statut": "existant",
+    "description": "Elles superposent des informations au monde réel. Directions ou annotations apparaissent devant les yeux."
+  },
+  {
+    "numero": 15,
+    "salle": "Informatique et IA",
+    "nom": "Écran holographique",
+    "statut": "prototype ou en développement",
+    "description": "Cet écran donne l'illusion d'une image en relief. On peut l'observer sous différents angles."
+  },
+  {
+    "numero": 16,
+    "salle": "Informatique et IA",
+    "nom": "Serveur IA à refroidissement liquide",
+    "statut": "existant",
+    "description": "Un liquide circule dans ce serveur pour évacuer la chaleur des puces. Il aide à refroidir des calculs très intensifs."
+  },
+  {
+    "numero": 17,
+    "salle": "Informatique et IA",
+    "nom": "Smartphone enroulable",
+    "statut": "prototype ou en développement",
+    "description": "Son écran souple se déroule pour s'agrandir. Un petit appareil devient ainsi une surface plus confortable."
+  },
+  {
+    "numero": 18,
+    "salle": "Informatique et IA",
+    "nom": "Gant à retour haptique",
+    "statut": "existant",
+    "description": "De petits actionneurs stimulent la main. On a alors l'impression de toucher un objet virtuel."
+  },
+  {
+    "numero": 19,
+    "salle": "Informatique et IA",
+    "nom": "Puce neuromorphique",
+    "statut": "prototype ou en développement",
+    "description": "Son architecture s'inspire des neurones. Elle vise à traiter certaines tâches en consommant très peu."
+  },
+  {
+    "numero": 20,
+    "salle": "Informatique et IA",
+    "nom": "Drone assistant personnel",
+    "statut": "scénario futur",
+    "description": "Ce petit compagnon volant imagine une aide qui vous suit. Il pourrait guider, filmer ou rappeler une tâche."
+  },
+  {
+    "numero": 21,
+    "salle": "Santé",
+    "nom": "Cœur imprimé en 3D",
+    "statut": "prototype ou en développement",
+    "description": "Des modèles imprimés aident à comprendre et préparer des opérations. Un cœur imprimé entièrement fonctionnel et greffable reste un objectif futur."
+  },
+  {
+    "numero": 22,
+    "salle": "Santé",
+    "nom": "Bio-imprimante",
+    "statut": "existant",
+    "description": "Elle dépose couche après couche des encres contenant des cellules. Les chercheurs fabriquent ainsi des échantillons de tissus."
+  },
+  {
+    "numero": 23,
+    "salle": "Santé",
+    "nom": "Exosquelette médical",
+    "statut": "existant",
+    "description": "Cette structure motorisée accompagne les mouvements du corps. Elle peut aider à la rééducation de la marche."
+  },
+  {
+    "numero": 24,
+    "salle": "Santé",
+    "nom": "Prothèse bionique de main",
+    "statut": "existant",
+    "description": "Des capteurs détectent les contractions des muscles du bras. Les moteurs ferment alors les doigts."
+  },
+  {
+    "numero": 25,
+    "salle": "Santé",
+    "nom": "Scanner médical portable",
+    "statut": "existant",
+    "description": "Compact, cet appareil rapproche l'imagerie du patient. L'interprétation reste l'affaire de professionnels formés."
+  },
+  {
+    "numero": 26,
+    "salle": "Santé",
+    "nom": "Nanorobot médical agrandi",
+    "statut": "scénario futur",
+    "description": "Cette maquette géante imagine une machine minuscule circulant dans le corps. Elle pourrait un jour livrer un traitement au bon endroit."
+  },
+  {
+    "numero": 27,
+    "salle": "Santé",
+    "nom": "Injecteur de thérapie génique",
+    "statut": "scénario futur",
+    "description": "La thérapie génique agit sur les gènes pour soigner certaines maladies. Ce stylo imagine une administration simplifiée."
+  },
+  {
+    "numero": 28,
+    "salle": "Santé",
+    "nom": "Patch connecté de suivi de santé",
+    "statut": "existant",
+    "description": "Collé sur la peau, il mesure des signaux du corps. Les données sont transmises pour le suivi."
+  },
+  {
+    "numero": 29,
+    "salle": "Santé",
+    "nom": "Cabine de diagnostic autonome",
+    "statut": "scénario futur",
+    "description": "Cette cabine imagine un premier bilan guidé par des machines. Un soignant resterait nécessaire pour les décisions."
+  },
+  {
+    "numero": 30,
+    "salle": "Santé",
+    "nom": "Implant rétinien",
+    "statut": "prototype ou en développement",
+    "description": "Cette minuscule grille stimule des cellules de la rétine. Elle vise à restaurer une perception visuelle partielle."
+  },
+  {
+    "numero": 31,
+    "salle": "Espace",
+    "nom": "Module de base lunaire",
+    "statut": "scénario futur",
+    "description": "Voici un habitat imaginé pour vivre sur la Lune. Il devrait protéger du vide, des températures extrêmes et des radiations."
+  },
+  {
+    "numero": 32,
+    "salle": "Espace",
+    "nom": "Rover lunaire",
+    "statut": "existant",
+    "description": "Ce véhicule explore le sol lunaire avec ses instruments. Ses roues doivent affronter une poussière très abrasive."
+  },
+  {
+    "numero": 33,
+    "salle": "Espace",
+    "nom": "Fusée réutilisable",
+    "statut": "existant",
+    "description": "Son premier étage peut revenir se poser après le lancement. Le réutiliser permet de réduire les coûts."
+  },
+  {
+    "numero": 34,
+    "salle": "Espace",
+    "nom": "Combinaison spatiale nouvelle génération",
+    "statut": "prototype ou en développement",
+    "description": "C'est un véritable vaisseau à taille humaine. Elle fournit l'air, régule la température et doit laisser bouger."
+  },
+  {
+    "numero": 35,
+    "salle": "Espace",
+    "nom": "Télescope spatial à miroir segmenté",
+    "statut": "existant",
+    "description": "Ses hexagones travaillent comme un seul grand miroir. Ils se replient pour tenir dans la fusée."
+  },
+  {
+    "numero": 36,
+    "salle": "Espace",
+    "nom": "Ascenseur spatial",
+    "statut": "scénario futur",
+    "description": "Un très long câble relierait la Terre à l'espace. Aucun matériau disponible aujourd'hui ne permet de le construire."
+  },
+  {
+    "numero": 37,
+    "salle": "Espace",
+    "nom": "Serre hydroponique spatiale",
+    "statut": "prototype ou en développement",
+    "description": "Ici, les plantes poussent sans terre, nourries par une solution d'eau. Elles pourraient compléter les repas des équipages."
+  },
+  {
+    "numero": 38,
+    "salle": "Espace",
+    "nom": "Vaisseau pour Mars",
+    "statut": "prototype ou en développement",
+    "description": "Ce vaisseau est pensé pour un très long voyage. Vivres, protection et atterrissage sont ses grands défis."
+  },
+  {
+    "numero": 39,
+    "salle": "Espace",
+    "nom": "Imprimante 3D de régolithe lunaire",
+    "statut": "prototype ou en développement",
+    "description": "Elle vise à bâtir avec la poussière de la Lune. Cela éviterait d'apporter tous les matériaux depuis la Terre."
+  },
+  {
+    "numero": 40,
+    "salle": "Espace",
+    "nom": "Sonde interstellaire à voile solaire",
+    "statut": "scénario futur",
+    "description": "Une voile très fine est poussée par la lumière, sans carburant. Le voyage vers une autre étoile reste un scénario."
+  },
+  {
+    "numero": 41,
+    "salle": "Transport et environnement",
+    "nom": "Voiture autonome sans volant",
+    "statut": "prototype ou en développement",
+    "description": "Capteurs et logiciels observent la route et conduisent. L'habitacle peut alors être entièrement repensé."
+  },
+  {
+    "numero": 42,
+    "salle": "Transport et environnement",
+    "nom": "Avion à hydrogène",
+    "statut": "prototype ou en développement",
+    "description": "Cet avion explore un vol alimenté à l'hydrogène. Stocker ce gaz à bord demande des réservoirs volumineux."
+  },
+  {
+    "numero": 43,
+    "salle": "Transport et environnement",
+    "nom": "Taxi volant eVTOL",
+    "statut": "prototype ou en développement",
+    "description": "Il décolle à la verticale grâce à des rotors électriques. Il vise de courts trajets, notamment en ville."
+  },
+  {
+    "numero": 44,
+    "salle": "Transport et environnement",
+    "nom": "Train à sustentation magnétique",
+    "statut": "existant",
+    "description": "Des aimants soulèvent la rame au-dessus de sa voie. Sans contact avec des rails, il peut atteindre de grandes vitesses."
+  },
+  {
+    "numero": 45,
+    "salle": "Transport et environnement",
+    "nom": "Capteur de CO2 géant",
+    "statut": "existant",
+    "description": "Des ventilateurs aspirent l'air à travers des filtres qui retiennent le CO2. L'opération demande beaucoup d'énergie."
+  },
+  {
+    "numero": 46,
+    "salle": "Transport et environnement",
+    "nom": "Ferme verticale",
+    "statut": "existant",
+    "description": "Les cultures sont empilées en étages sous des lampes. On gagne de la place et on économise l'eau, mais l'éclairage consomme."
+  },
+  {
+    "numero": 47,
+    "salle": "Transport et environnement",
+    "nom": "Bioréacteur de viande cultivée",
+    "statut": "prototype ou en développement",
+    "description": "Dans cette cuve, des cellules animales se multiplient dans un milieu nutritif. Produire à grande échelle reste un défi."
+  },
+  {
+    "numero": 48,
+    "salle": "Transport et environnement",
+    "nom": "Drone de reforestation",
+    "statut": "existant",
+    "description": "Il survole des terrains et largue des graines. La réussite dépend ensuite de leur germination et du suivi."
+  },
+  {
+    "numero": 49,
+    "salle": "Transport et environnement",
+    "nom": "Station compacte de dessalement",
+    "statut": "existant",
+    "description": "Elle retire le sel de l'eau, souvent avec des membranes. Il faut aussi gérer la saumure rejetée."
+  },
+  {
+    "numero": 50,
+    "salle": "Transport et environnement",
+    "nom": "Vélo électrique autonome",
+    "statut": "scénario futur",
+    "description": "Ce vélo imagine rejoindre seul son utilisateur. Équilibre et sécurité en ville seraient essentiels."
+  }
+]
