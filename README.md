@@ -4,8 +4,11 @@ Musée virtuel en VR – Nuit de l'Info 2026
 
 **Site en ligne :** https://musee-vr-ndi2026.github.io/musee-vr/
 
-Fonctionne sur PC (ZQSD + souris), téléphone et casque VR (bouton « VR » en bas à droite).
-Fait avec [A-Frame](https://aframe.io) (WebXR, dans le navigateur).
+- **Site 2D** (page d'accueil) : `index.html` + `site/` (modes clair et sombre). Animations : GSAP, ScrollTrigger, Lenis.
+- **Visite 3D / VR** : `vr.html` (bouton « Visite 3D / VR » du site). Fonctionne sur PC (ZQSD + souris),
+  téléphone et casque VR (bouton « VR » en bas à droite). Fait avec [A-Frame](https://aframe.io) (WebXR).
+- Les deux lisent les mêmes données : `data/periodes.json` et `data/technologies.json`.
+- Logo et icônes : `logo/kit/` (voir `logo/kit/GUIDE.md`).
 
 ## Lancer en local
 

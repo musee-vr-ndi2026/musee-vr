@@ -1,0 +1,33 @@
+{
+  "brand": "Musée 2046",
+  "tagline": "Les technologies de demain, salle après salle",
+  "brief": "Un musée virtuel des technologies de 2026 à 2046, visitable en 2D dans le navigateur et en 3D/VR au casque. Il doit paraître sérieux comme un vrai musée, tourné vers l'avenir, et rester lisible du favicon au portail de la scène VR.",
+  "adjectives": ["prospectif", "muséal", "immersif", "sobre"],
+  "criteria": "Réussite : lisible à 16 px, en noir seul et en blanc sur fond sombre, sans cliché (casque VR, circuits, colonnes grecques), et parlant aux deux versions, 2D et 3D.",
+  "mockups": ["website", "favicon-tab", "app-icon", "signage", "badge", "social"],
+  "nav": ["Accueil", "Chronologie", "Visite 3D/VR"],
+  "brand_color": "#141414",
+  "greyscale": true,
+  "designer": "Équipe Musée 2046 — Nuit de l'Info 2026",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "L'Enfilade",
+      "symbol": "../source/symbole.svg",
+      "lockup": "../source/logo-horizontal.svg",
+      "idea": "Des portes en enfilade : avancer dans le musée, c'est avancer dans le temps, jusqu'à la lumière du fond.",
+      "rationale": [
+        "Reprend le parcours réel : des salles par période reliées par des portails",
+        "Se lit à plat (2D) comme en profondeur (3D/VR)",
+        "Trois éléments seulement : tient en favicon grâce à une version petite taille",
+        "Peut devenir le portail d'entrée de la scène VR et s'animer arche par arche"
+      ]
+    }
+  ],
+  "recommendation": "L'Enfilade, en noir seul : sobre comme un musée, et une idée qui se comprend en une phrase.",
+  "next_steps": [
+    "Intégrer le logo et le favicon dans le site 2D",
+    "Reprendre les arches comme portail d'entrée de la scène VR",
+    "Utiliser le symbole blanc sur fond sombre pour l'écran d'accueil VR"
+  ]
+}

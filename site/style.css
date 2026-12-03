@@ -1,0 +1,210 @@
+/* Musée 2046 — site 2D (modes clair et sombre). Blanc, beige, noir. Minimalisme, propreté, aucun effet décoratif. */
+:root {
+  --beige: #f6f5f2;     /* fond (couleur autorisée par le guide du logo) */
+  --papier: #ffffff;
+  --encre: #141414;     /* noir du logo */
+  --gris: #6b6b6b;
+  --gris-clair: #a6a39c;
+  --ligne: #dcdad5;
+  --image: #e8e6e1;     /* fond des emplacements d'image */
+  --marge: clamp(20px, 4vw, 56px);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --survol: #333333;    /* bouton plein au survol */
+  --texte-fiche: #3d3d3d;
+  --marque: #ebe9e4;    /* grand nom en pied de page, à peine visible */
+  --voile: rgba(20, 20, 20, 0.45);
+}
+
+/* Mode sombre : les mêmes tons chauds que le mode clair, assombris (gris taupe, pas de noir pur) */
+[data-theme="sombre"] {
+  --beige: #262523;
+  --papier: #2e2d2a;
+  --encre: #f1efea;
+  --gris: #a5a29b;
+  --gris-clair: #75726c;
+  --ligne: #3d3b37;
+  --image: #34322f;
+  --survol: #d8d5ce;
+  --texte-fiche: #d6d3cc;
+  --marque: #3b3935;
+  --voile: rgba(10, 10, 9, 0.6);
+  color-scheme: dark;
+}
+.pour-sombre { display: none !important; }
+[data-theme="sombre"] .pour-clair { display: none !important; }
+[data-theme="sombre"] .pour-sombre { display: block !important; }
+body { transition: background 0.3s, color 0.3s; }
+
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { margin: 0; background: var(--beige); color: var(--encre); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--encre); color: var(--beige); }
+
+.etiquette { margin: 0 0 24px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
+.masque > span { display: inline-block; }
+
+/* ---------- Boutons ---------- */
+.pilule {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 999px;
+  border: 1px solid var(--encre); font: 500 15px var(--sans); color: var(--encre); background: transparent;
+  cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.pilule:hover { background: var(--encre); color: var(--beige); }
+.pilule-pleine { background: var(--encre); color: var(--beige); }
+.pilule-pleine:hover { background: var(--survol); border-color: var(--survol); }
+.pilule-grande { padding: 18px 40px; font-size: 17px; }
+.rond {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--ligne); background: var(--papier);
+  color: var(--encre); font: 400 22px/1 var(--sans); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.rond:hover { background: var(--encre); color: var(--beige); border-color: var(--encre); }
+
+/* ---------- En-tête ---------- */
+.entete {
+  position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  padding: 16px var(--marge); background: var(--beige); border-bottom: 1px solid var(--ligne);
+  transition: transform 0.4s cubic-bezier(.2,.7,.2,1);
+}
+.entete.cache { transform: translateY(-110%); }
+.logo img { height: 40px; width: auto; }
+.menu { display: flex; align-items: center; gap: 32px; }
+.menu > a:not(.pilule) { font-size: 15px; color: var(--gris); transition: color 0.2s; }
+.menu > a:not(.pilule):hover { color: var(--encre); }
+.theme {
+  width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  border: 1px solid var(--ligne); background: transparent; color: var(--encre); cursor: pointer; transition: border-color 0.2s;
+}
+.theme:hover { border-color: var(--encre); }
+.theme svg { width: 18px; height: 18px; transition: transform 0.4s; }
+[data-theme="sombre"] .theme svg { transform: rotate(180deg); }
+
+/* ---------- Ouverture : carrousel des salles ---------- */
+.ouverture { padding: 104px var(--marge) 0; }
+.diapos { display: grid; }
+.diapo { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0.7s; }
+.diapo.active { opacity: 1; visibility: visible; }
+.diapo-image { height: min(50vh, 600px); border-radius: 4px; background: var(--image) center / cover no-repeat; }
+.diapo-image.vide { display: grid; place-items: center; }
+.diapo-image.vide span { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris-clair); }
+.diapo-texte { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding-top: 28px; }
+.diapo .numero { grid-column: 1; display: block; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); margin-bottom: 8px; }
+.diapo h1 { grid-column: 1; font-size: clamp(48px, 7vw, 104px); letter-spacing: -0.02em; line-height: 1; overflow: hidden; padding-bottom: 0.08em; }
+.diapo h1 span { display: inline-block; }
+.diapo h1 .tiret { color: var(--gris-clair); }
+.diapo .titre { grid-column: 1; margin: 0; font: 400 22px var(--serif); color: var(--gris); }
+.diapo .liens { grid-column: 2; grid-row: 2 / span 2; display: flex; gap: 10px; align-self: end; }
+.ouverture-bas {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  margin-top: 32px; padding: 24px 0 0; border-top: 1px solid var(--ligne);
+}
+.commandes { display: flex; align-items: center; gap: 14px; }
+.position { font-size: 14px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.position strong { color: var(--encre); font-weight: 500; }
+
+/* ---------- Manifeste ---------- */
+.manifeste { padding: 160px var(--marge) 120px; }
+.revele { margin: 0; max-width: 1100px; font: 400 clamp(30px, 4.2vw, 60px)/1.18 var(--serif); letter-spacing: -0.01em; }
+.revele .mot { opacity: 0.2; }
+
+/* ---------- Chiffres ---------- */
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 var(--marge); border-top: 1px solid var(--ligne); border-bottom: 1px solid var(--ligne); }
+.chiffres div { padding: 32px 0; text-align: center; }
+.chiffres div + div { border-left: 1px solid var(--ligne); }
+.chiffres strong { display: block; font: 400 clamp(40px, 4.6vw, 64px)/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.chiffres span { font-size: 14px; color: var(--gris); }
+
+/* ---------- Chronologie ---------- */
+.chronologie { padding: 160px var(--marge) 0; }
+.titre-section { font-size: clamp(48px, 7vw, 96px); overflow: hidden; padding-bottom: 0.08em; }
+.vague { margin: 48px 0 112px; padding: 28px 20px 12px; background: var(--papier); border: 1px solid var(--ligne); border-radius: 4px; }
+.vague svg { width: 100%; height: auto; overflow: visible; }
+.vague .courbe { fill: none; stroke: var(--encre); stroke-width: 1.2; }
+.vague .annee { font: 13px var(--sans); fill: var(--gris); text-anchor: middle; }
+.vague .zone-texte { font: 11px var(--sans); fill: var(--gris); letter-spacing: 0.12em; }
+.vague line { stroke: var(--ligne); }
+.vague .point { cursor: pointer; fill: var(--encre); transition: r 0.2s; }
+.vague .point:hover { r: 10; }
+.vague .futur { fill: var(--papier); stroke: var(--gris-clair); stroke-dasharray: 3 3; cursor: default; }
+
+.histoire { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; }
+.annee-collante { position: sticky; top: 22vh; align-self: start; font: 400 clamp(80px, 12vw, 180px)/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ligne-temps { position: relative; padding-left: 40px; }
+.trait { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--ligne); }
+.trait i { display: block; width: 100%; height: 100%; background: var(--encre); transform: scaleY(0); transform-origin: top; }
+.ligne-temps ol { list-style: none; margin: 0; padding: 0; }
+.etape { position: relative; padding: 0 0 14vh; }
+.etape::before { content: ""; position: absolute; left: -45px; top: 10px; width: 11px; height: 11px; border-radius: 50%; background: var(--beige); border: 1px solid var(--gris-clair); transition: background 0.3s, border-color 0.3s; }
+.etape.active::before { background: var(--encre); border-color: var(--encre); }
+.etape .meta { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
+.etape h3 { font-size: clamp(30px, 3.2vw, 44px); margin: 10px 0 12px; }
+.etape p { margin: 0 0 20px; color: var(--gris); max-width: 560px; }
+.etape.futur h3 { color: var(--gris-clair); }
+
+/* ---------- À propos ---------- */
+.a-propos { padding: 160px var(--marge) 0; }
+.a-propos-grille { display: grid; grid-template-columns: 1.6fr 1fr; gap: 64px; align-items: end; }
+.grand-texte { margin: 0; font: 400 clamp(26px, 2.8vw, 38px)/1.3 var(--serif); }
+.petit-texte { margin: 0; color: var(--gris); font-size: 16px; }
+.apercu { margin: 64px 0 0; border-radius: 4px; overflow: hidden; }
+.apercu img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; filter: grayscale(1); }
+
+/* ---------- Donation ---------- */
+.donation { padding: 180px var(--marge); text-align: center; display: flex; flex-direction: column; align-items: center; }
+.donation h2 { font-size: clamp(40px, 6vw, 88px); margin-bottom: 44px; overflow: hidden; padding-bottom: 0.08em; }
+.donation .note { color: var(--gris); font-size: 14px; margin-top: 16px; }
+
+/* ---------- Pied de page ---------- */
+.pied { padding: 56px var(--marge) 32px; background: var(--papier); border-top: 1px solid var(--ligne); }
+.pied-haut { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.pied nav { display: flex; gap: 28px; flex-wrap: wrap; }
+.pied nav a { font-size: 14px; color: var(--gris); transition: color 0.2s; }
+.pied nav a:hover { color: var(--encre); }
+.pied { overflow: hidden; }
+.pied-marque { margin: 40px 0 0; font: 400 17vw/0.8 var(--serif); letter-spacing: -0.04em; white-space: nowrap; color: var(--marque); }
+.pied-bas { margin: 24px 0 0; font-size: 13px; color: var(--gris); }
+
+/* ---------- Fiche ---------- */
+dialog { border: 1px solid var(--ligne); padding: 0; border-radius: 6px; background: var(--papier); color: var(--encre); }
+dialog::backdrop { background: var(--voile); }
+.fermer {
+  position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--ligne); background: var(--papier); color: var(--encre); font-size: 22px; line-height: 1;
+}
+.fermer:hover { background: var(--encre); color: var(--papier); }
+.fiche { width: min(680px, 92vw); }
+.fiche-contenu { padding: 48px; }
+.fiche .meta { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
+.fiche h3 { font-size: 42px; margin: 12px 0; }
+.fiche .accroche { font: italic 21px/1.4 var(--serif); margin: 0 0 16px; }
+.fiche p { color: var(--texte-fiche); }
+.fiche .enjeux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0; }
+.fiche .enjeux div { padding: 16px 18px; border-radius: 4px; background: var(--beige); font-size: 15px; color: var(--texte-fiche); }
+.fiche .enjeux strong { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; color: var(--encre); }
+.fiche .provisoire { font-size: 13px; color: var(--gris); }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 860px) {
+  .menu > a:not(.pilule) { display: none; }
+  .logo img { height: 32px; }
+  .diapo-texte { grid-template-columns: 1fr; }
+  .diapo .liens { grid-column: 1; grid-row: auto; }
+  .ouverture-bas { flex-direction: column-reverse; align-items: flex-start; }
+  .chiffres { grid-template-columns: repeat(2, 1fr); }
+  .chiffres div:nth-child(3) { border-left: 0; }
+  .histoire { grid-template-columns: 1fr; }
+  .annee-collante { display: none; }
+  .a-propos-grille, .fiche .enjeux { grid-template-columns: 1fr; gap: 24px; }
+}
+
+/* ---------- Mode capture d'écran (?capture) ---------- */
+.capture .diapo-image { height: 560px; }
+.capture .manifeste { padding: 120px var(--marge) 80px; }
+.capture .chronologie, .capture .a-propos { padding-top: 120px; }
+.capture .donation { padding: 140px var(--marge); }
+.capture .etape { padding-bottom: 60px; }
+.capture .annee-collante { top: 0; }

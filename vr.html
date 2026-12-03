@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musée 2046 – Nuit de l'Info 2026</title>
+
+  <!-- Moteur 3D / VR -->
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <!-- Téléportation + rotation par crans en VR -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls@0.4.3/dist/aframe-blink-controls.min.js"></script>
+
+  <!-- Nos composants -->
+  <script src="js/texte.js"></script>
+  <script src="js/maquettes.js"></script>
+  <script src="js/salles.js"></script>
+  <script src="js/mains.js"></script>
+  <script src="js/exposition.js"></script>
+  <script src="js/musee.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="aide">
+    <strong>ZQSD</strong> / flèches : se déplacer · <strong>clic-glisser</strong> : regarder ·
+    <strong>clic sur une maquette</strong> : garder les infos · bouton <strong>VR</strong> en bas à droite pour le casque
+  </div>
+
+  <a-scene
+    renderer="antialias: true; colorManagement: true; foveationLevel: 1"
+    cursor="rayOrigin: mouse"
+    raycaster="objects: .cliquable"
+    background="color: #101114">
+
+    <!-- ===== Joueur ===== -->
+    <a-entity id="rig" position="0 0 6.5">
+      <a-camera id="camera" position="0 1.6 0" wasd-controls="acceleration: 25"></a-camera>
+
+      <!-- Manettes : mains animées, téléportation (joystick avant), rotation par crans (joystick gauche/droite), saisie (grip) -->
+      <a-entity id="manette-gauche"
+        hand-controls="hand: left"
+        blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .sol; snapTurn: true"
+        saisie></a-entity>
+      <a-entity id="manette-droite"
+        hand-controls="hand: right"
+        blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .sol; snapTurn: true"
+        saisie></a-entity>
+      <!-- Laser de la main droite (gâchette = clic) -->
+      <a-entity id="laser-droit"
+        laser-controls="hand: right; model: false"
+        raycaster="objects: .cliquable; far: 12; lineColor: #9fdcff; lineOpacity: 0.5"></a-entity>
+
+      <!-- Mains nues (suivi des mains du Quest) : pincer pour saisir -->
+      <a-entity id="main-gauche" hand-tracking-controls="hand: left; modelColor: #d9c3ad" saisie></a-entity>
+      <a-entity id="main-droite" hand-tracking-controls="hand: right; modelColor: #d9c3ad" saisie></a-entity>
+    </a-entity>
+
+    <!-- ===== Lumière (pas de lumière ponctuelle : trop coûteux sur le Quest) ===== -->
+    <a-light type="ambient" color="#ffffff" intensity="0.55"></a-light>
+    <a-light type="hemisphere" color="#ffffff" ground-color="#5a5a5a" intensity="0.8"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.5" position="2 6 4"></a-light>
+
+    <!-- ===== Le musée, construit à partir de data/periodes.json et data/technologies.json ===== -->
+    <a-entity id="musee" musee></a-entity>
+  </a-scene>
+
+  <script>
+    // Cache l'aide pendant la VR
+    const scene = document.querySelector('a-scene');
+    scene.addEventListener('enter-vr', () => document.body.classList.add('en-vr'));
+    scene.addEventListener('exit-vr', () => document.body.classList.remove('en-vr'));
+
+    // Pour tester vite un endroit précis : index.html?pos=0,-3&rot=180 (x,z en mètres, rotation en degrés)
+    const params = new URLSearchParams(location.search);
+    if (params.has('pos')) {
+      const [x, z] = params.get('pos').split(',').map(Number);
+      document.querySelector('#rig').setAttribute('position', `${x || 0} 0 ${z || 0}`);
+    }
+    if (params.has('rot')) document.querySelector('#rig').setAttribute('rotation', `0 ${Number(params.get('rot')) || 0} 0`);
+  </script>
+</body>
+</html>
