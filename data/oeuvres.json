@@ -1,0 +1,86 @@
+[
+  {
+    "id": "joconde",
+    "titre": "La Joconde",
+    "auteur": "Léonard de Vinci",
+    "annee": "vers 1503-1519",
+    "image": "assets/images/joconde.jpg",
+    "description": "Portrait peint à l'huile sur un panneau de bois de peuplier. Célèbre pour son sourire énigmatique et la technique du sfumato, qui adoucit les contours. Conservé au musée du Louvre.",
+    "salle": 1,
+    "position": "-4.85 1.7 -2.5",
+    "rotation": "0 90 0",
+    "largeur": 0.8
+  },
+  {
+    "id": "nuit-etoilee",
+    "titre": "La Nuit étoilée",
+    "auteur": "Vincent van Gogh",
+    "annee": "1889",
+    "image": "assets/images/nuit-etoilee.jpg",
+    "description": "Peinte depuis la fenêtre de sa chambre à Saint-Rémy-de-Provence, la toile montre un ciel nocturne tourbillonnant au-dessus d'un village. Conservée au MoMA de New York.",
+    "salle": 1,
+    "position": "-4.85 1.7 2.5",
+    "rotation": "0 90 0",
+    "largeur": 1.4
+  },
+  {
+    "id": "grande-vague",
+    "titre": "La Grande Vague de Kanagawa",
+    "auteur": "Katsushika Hokusai",
+    "annee": "vers 1831",
+    "image": "assets/images/grande-vague.jpg",
+    "description": "Estampe japonaise gravée sur bois, issue de la série des Trente-six vues du mont Fuji. Une immense vague menace trois barques, avec le mont Fuji au loin.",
+    "salle": 1,
+    "position": "4.85 1.7 -2.5",
+    "rotation": "0 -90 0",
+    "largeur": 1.4
+  },
+  {
+    "id": "jeune-fille-perle",
+    "titre": "La Jeune Fille à la perle",
+    "auteur": "Johannes Vermeer",
+    "annee": "vers 1665",
+    "image": "assets/images/jeune-fille-perle.jpg",
+    "description": "Tronie (étude de visage) d'une jeune fille portant un turban et une grande perle à l'oreille. Conservée au Mauritshuis de La Haye.",
+    "salle": 1,
+    "position": "4.85 1.7 2.5",
+    "rotation": "0 -90 0",
+    "largeur": 0.8
+  },
+  {
+    "id": "liberte",
+    "titre": "La Liberté guidant le peuple",
+    "auteur": "Eugène Delacroix",
+    "annee": "1830",
+    "image": "assets/images/liberte.jpg",
+    "description": "Allégorie de la révolution de juillet 1830 : la Liberté, drapeau tricolore à la main, mène le peuple de Paris sur les barricades. Conservée au musée du Louvre.",
+    "salle": 2,
+    "position": "0 1.8 -17.85",
+    "rotation": "0 0 0",
+    "largeur": 2.4
+  },
+  {
+    "id": "impression",
+    "titre": "Impression, soleil levant",
+    "auteur": "Claude Monet",
+    "annee": "1872",
+    "image": "assets/images/impression.jpg",
+    "description": "Vue du port du Havre au lever du soleil. Ce tableau a donné son nom au mouvement impressionniste. Conservé au musée Marmottan Monet à Paris.",
+    "salle": 2,
+    "position": "-4.85 1.7 -12",
+    "rotation": "0 90 0",
+    "largeur": 1.5
+  },
+  {
+    "id": "meduse",
+    "titre": "Le Radeau de La Méduse",
+    "auteur": "Théodore Géricault",
+    "annee": "1818-1819",
+    "image": "assets/images/meduse.jpg",
+    "description": "Représentation des survivants du naufrage de la frégate La Méduse, dérivant sur un radeau de fortune. Conservé au musée du Louvre.",
+    "salle": 2,
+    "position": "4.85 1.7 -12",
+    "rotation": "0 -90 0",
+    "largeur": 2.0
+  }
+]
