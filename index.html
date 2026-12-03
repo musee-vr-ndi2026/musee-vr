@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musée VR – Nuit de l'Info 2026</title>
+
+  <!-- Moteur 3D / VR -->
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <!-- Téléportation en VR -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls@0.4.3/dist/aframe-blink-controls.min.js"></script>
+
+  <!-- Nos composants -->
+  <script src="js/salles.js"></script>
+  <script src="js/oeuvres.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="aide">
+    <strong>ZQSD</strong> / flèches : se déplacer · <strong>clic-glisser</strong> : regarder ·
+    <strong>clic sur une œuvre</strong> : infos · en VR : manette gauche = téléportation, droite = viser
+  </div>
+
+  <a-scene
+    renderer="antialias: true; colorManagement: true"
+    cursor="rayOrigin: mouse"
+    raycaster="objects: .cliquable"
+    background="color: #1a1a1a">
+
+    <!-- ===== Joueur (Dev 1) ===== -->
+    <a-entity id="rig" position="0 0 4">
+      <a-camera id="camera" position="0 1.6 0" wasd-controls="acceleration: 25"></a-camera>
+      <a-entity id="main-gauche"
+        hand-controls="hand: left"
+        blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .sol"></a-entity>
+      <a-entity id="main-droite"
+        laser-controls="hand: right"
+        raycaster="objects: .cliquable; far: 20"></a-entity>
+    </a-entity>
+
+    <!-- ===== Lumière générale ===== -->
+    <a-light type="ambient" color="#ffffff" intensity="0.7"></a-light>
+    <a-light type="hemisphere" color="#fff8ee" ground-color="#3a2d20" intensity="0.6"></a-light>
+
+    <!-- ===== Salles (Dev 2) =====
+         Salle 1 : centrée en (0,0,0), 10 m x 12 m, porte au nord.
+         Salle 2 : collée au nord de la salle 1, pas de mur au sud (c'est la porte de la salle 1). -->
+    <a-entity id="salle-1" salle="largeur: 10; longueur: 12; hauteur: 4; portes: nord"></a-entity>
+    <a-entity id="salle-2" position="0 0 -12"
+      salle="largeur: 10; longueur: 12; hauteur: 4; sansMur: sud; couleurMur: #e8eef2"></a-entity>
+
+    <!-- ===== Œuvres (Dev 3 + Personne 4 pour le contenu) ===== -->
+    <a-entity id="oeuvres" charger-oeuvres="src: data/oeuvres.json"></a-entity>
+  </a-scene>
+
+  <script>
+    // Cache l'aide pendant la VR
+    const scene = document.querySelector('a-scene');
+    scene.addEventListener('enter-vr', () => document.body.classList.add('en-vr'));
+    scene.addEventListener('exit-vr', () => document.body.classList.remove('en-vr'));
+  </script>
+</body>
+</html>
