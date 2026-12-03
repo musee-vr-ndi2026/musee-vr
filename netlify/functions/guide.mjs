@@ -26,11 +26,18 @@ const CONSIGNE = "Tu es le guide d'un musée virtuel. Réponds en français, de 
   "courte (5 phrases maximum), sans mise en forme Markdown, en t'appuyant UNIQUEMENT sur le " +
   "contexte fourni. Si la réponse n'est pas dans le contexte, dis honnêtement que tu ne sais pas.";
 
+// CORS : autorise les pages hors Netlify (GitHub Pages, localhost) à appeler le guide
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
 // Petit utilitaire : renvoyer du JSON
 const json = (donnees, statut = 200) =>
   new Response(JSON.stringify(donnees), {
     status: statut,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS },
   });
 
 // Appel à l'API NVIDIA (même format qu'OpenAI)
@@ -51,6 +58,7 @@ async function nvidia(chemin, corps, delaiMs = 10000) {
 
 export default async (req) => {
   // 0. Vérifications
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ detail: "Utilise POST avec {question}" }, 405);
   let corps;
   try { corps = await req.json(); } catch { return json({ detail: "JSON invalide" }, 400); }
