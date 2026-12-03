@@ -84,7 +84,11 @@ export default async (req) => {
     );
     const morceaux = lignes.map((l) => ({ ...l, score: Math.round(Number(l.score) * 1000) / 1000 }));
 
-    if (!morceaux.length || Math.max(...morceaux.map((m) => m.score)) < SCORE_MINIMUM) {
+    // Devant une œuvre, une question courte (« Quels sont les risques ? ») a un score faible
+    // mais elle parle forcément de cette œuvre : on ne la refuse pas.
+    const devantUneOeuvre = oeuvreId && morceaux.some((m) => m.oeuvre_id === oeuvreId);
+    if (!devantUneOeuvre &&
+        (!morceaux.length || Math.max(...morceaux.map((m) => m.score)) < SCORE_MINIMUM)) {
       return json({ reponse: HORS_SUJET, sources: [] }); // rien de pertinent : on n'appelle pas l'IA
     }
 
