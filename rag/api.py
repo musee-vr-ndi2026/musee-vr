@@ -79,7 +79,7 @@ def sante():
 @app.post("/question")
 def question(q: Question):
     try:
-        vecteur = embeddings([q.question])[0]                       # 1. question -> vecteur
+        vecteur = embeddings([q.question], "query")[0]                     # 1. question -> vecteur
         morceaux = chercher(vecteur, q.oeuvre_id)                    # 2. recherche dans PostgreSQL
         contexte = "\n---\n".join(m["contenu"] for m in morceaux)    # 3. on construit le contexte
         reponse = chat([                                             # 4. Mistral répond
