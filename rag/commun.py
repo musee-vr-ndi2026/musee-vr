@@ -49,7 +49,11 @@ def cle_api() -> str:
 def connexion() -> pg8000.native.Connection:
     """Ouvre une connexion à PostgreSQL à partir de DATABASE_URL (.env en local,
     réglages secrets sur Render). Base en ligne (Neon…) -> connexion chiffrée SSL."""
-    u = urlparse(os.environ["DATABASE_URL"])
+    # La base en ligne (Neon) est prioritaire ; DATABASE_URL sert de secours (base locale)
+    url = os.getenv("DATABASE_URL_NEON", "").strip()
+    if not url or url.startswith("colle-ta"):
+        url = os.environ["DATABASE_URL"]
+    u = urlparse(url)
     en_local = u.hostname in ("localhost", "127.0.0.1")
     return pg8000.native.Connection(
         user=unquote(u.username or ""),
