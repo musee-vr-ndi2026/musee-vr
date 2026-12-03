@@ -16,7 +16,10 @@ from pydantic import BaseModel, Field
 
 from commun import chat, connexion, embeddings, vecteur_sql
 
-NB_MORCEAUX = 4  # combien de morceaux on donne à Mistral
+NB_MORCEAUX = 4       # combien de morceaux on donne à l'IA
+SCORE_MINIMUM = 0.2   # en dessous, la question n'a rien à voir avec le musée
+HORS_SUJET = ("Je suis le guide du musée : je ne peux répondre qu'aux questions "
+              "sur les œuvres, les artistes et les mouvements présentés ici.")
 
 app = FastAPI(title="Guide du musée VR (RAG Mistral + PostgreSQL)")
 
@@ -81,6 +84,8 @@ def question(q: Question):
     try:
         vecteur = embeddings([q.question], "query")[0]                     # 1. question -> vecteur
         morceaux = chercher(vecteur, q.oeuvre_id)                    # 2. recherche dans PostgreSQL
+        if not morceaux or max(m["score"] for m in morceaux) < SCORE_MINIMUM:
+            return {"reponse": HORS_SUJET, "sources": []}            # rien de pertinent : pas d'appel à l'IA
         contexte = "\n---\n".join(m["contenu"] for m in morceaux)    # 3. on construit le contexte
         reponse = chat([                                             # 4. Mistral répond
             {"role": "system", "content": CONSIGNE},
@@ -89,6 +94,6 @@ def question(q: Question):
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e))
     return {
-        "reponse": reponse,
+        "reponse": reponse or HORS_SUJET,
         "sources": [{k: m[k] for k in ("oeuvre_id", "source", "score")} for m in morceaux],
     }

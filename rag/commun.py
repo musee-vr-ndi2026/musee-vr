@@ -1,5 +1,6 @@
 """Outils partagés : config (.env), connexion PostgreSQL, appels à l'API d'IA (Mistral ou NVIDIA)."""
 import os
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -23,8 +24,8 @@ FOURNISSEURS = {
     "nvidia": {
         "url": "https://integrate.api.nvidia.com/v1",
         "variable_cle": "NVIDIA_API_KEY",
-        "embed": "nvidia/nv-embedqa-e5-v5",
-        "chat": "meta/llama-3.3-70b-instruct",
+        "embed": "nvidia/nemotron-3.5-embed-1b",        # réglé sur 1024 nombres
+        "chat": "mistralai/mistral-large-4-1t-a52b",    # Mistral Large 4 hébergé par NVIDIA
     },
 }
 
@@ -61,16 +62,27 @@ def vecteur_sql(v: list[float]) -> str:
     return "[" + ",".join(repr(float(x)) for x in v) + "]"
 
 
-def _appel(chemin: str, corps: dict) -> dict:
-    r = httpx.post(
-        f"{CONF['url']}/{chemin}",
-        headers={"Authorization": f"Bearer {cle_api()}", "Accept": "application/json"},
-        json=corps,
-        timeout=90,
-    )
-    if r.status_code != 200:
+def _appel(chemin: str, corps: dict, essais: int = 3) -> dict:
+    """Appelle l'API ; réessaie en cas de surcharge (429/5xx) ou de délai dépassé."""
+    for essai in range(1, essais + 1):
+        try:
+            r = httpx.post(
+                f"{CONF['url']}/{chemin}",
+                headers={"Authorization": f"Bearer {cle_api()}", "Accept": "application/json"},
+                json=corps,
+                timeout=120,
+            )
+        except httpx.HTTPError as e:
+            if essai == essais:
+                raise RuntimeError(f"{FOURNISSEUR} injoignable : {type(e).__name__}") from e
+            time.sleep(2 * essai)
+            continue
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code in (429, 500, 502, 503, 504) and essai < essais:
+            time.sleep(2 * essai)
+            continue
         raise RuntimeError(f"Erreur {FOURNISSEUR} {r.status_code} : {r.text[:300]}")
-    return r.json()
 
 
 def embeddings(textes: list[str], type_texte: str = "passage") -> list[list[float]]:
@@ -81,7 +93,8 @@ def embeddings(textes: list[str], type_texte: str = "passage") -> list[list[floa
     for i in range(0, len(textes), 32):
         corps = {"model": MODELE_EMBED, "input": textes[i:i + 32]}
         if FOURNISSEUR == "nvidia":
-            corps |= {"input_type": type_texte, "encoding_format": "float", "truncate": "END"}
+            corps |= {"input_type": type_texte, "encoding_format": "float", "truncate": "END",
+                      "dimensions": 1024}
         data = _appel("embeddings", corps)["data"]
         vecteurs += [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
     return vecteurs
@@ -92,6 +105,6 @@ def chat(messages: list[dict]) -> str:
         "model": MODELE_CHAT,
         "messages": messages,
         "temperature": 0.3,
-        "max_tokens": 500,
+        "max_tokens": 1200,
     })
-    return rep["choices"][0]["message"]["content"]
+    return (rep["choices"][0]["message"].get("content") or "").strip()
