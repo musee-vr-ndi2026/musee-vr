@@ -3,80 +3,129 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Musée 2046 – Nuit de l'Info 2026</title>
-
-  <!-- Moteur 3D / VR -->
-  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
-  <!-- Téléportation + rotation par crans en VR -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls@0.4.3/dist/aframe-blink-controls.min.js"></script>
-
-  <!-- Nos composants -->
-  <script src="js/texte.js"></script>
-  <script src="js/maquettes.js"></script>
-  <script src="js/salles.js"></script>
-  <script src="js/mains.js"></script>
-  <script src="js/exposition.js"></script>
-  <script src="js/musee.js"></script>
-
-  <link rel="stylesheet" href="css/style.css">
+  <title>Musée 2046 — Vingt ans d'avenir</title>
+  <link rel="icon" href="logo/kit/web/favicon.ico" sizes="48x48">
+  <link rel="icon" href="logo/kit/web/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="logo/kit/web/apple-touch-icon.png">
+  <link rel="stylesheet" href="site/style.css">
+  <script>
+    // Thème choisi précédemment (clair par défaut), appliqué avant l'affichage pour éviter un flash
+    // (?theme=sombre ou ?theme=clair dans l'adresse force le mode, pratique pour partager ou tester)
+    const choixTheme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('musee-theme');
+    if (choixTheme === 'sombre') document.documentElement.dataset.theme = 'sombre';
+  </script>
 </head>
 <body>
-  <div id="aide">
-    <strong>ZQSD</strong> / flèches : se déplacer · <strong>clic-glisser</strong> : regarder ·
-    <strong>clic sur une maquette</strong> : garder les infos · bouton <strong>VR</strong> en bas à droite pour le casque
-  </div>
 
-  <a-scene
-    renderer="antialias: true; colorManagement: true; foveationLevel: 1"
-    cursor="rayOrigin: mouse"
-    raycaster="objects: .cliquable"
-    background="color: #101114">
+  <!-- ===== En-tête ===== -->
+  <header class="entete" id="entete">
+    <a href="#haut" class="logo" aria-label="Musée 2046, retour en haut">
+      <img class="pour-clair" src="logo/kit/svg/logo-horizontal.svg" alt="Musée 2046" width="166" height="46">
+      <img class="pour-sombre" src="logo/kit/svg/logo-horizontal-white.svg" alt="" width="166" height="46">
+    </a>
+    <nav class="menu" aria-label="Navigation principale">
+      <a href="#salles">Accueil</a>
+      <a href="#chronologie">Chronologie</a>
+      <a href="#a-propos">À propos</a>
+      <a href="#donation">Donation</a>
+      <button class="theme" id="theme" type="button" aria-label="Passer en mode sombre" title="Mode clair / sombre">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg>
+      </button>
+      <a href="vr.html" class="pilule pilule-pleine">Visite 3D / VR</a>
+    </nav>
+  </header>
 
-    <!-- ===== Joueur ===== -->
-    <a-entity id="rig" position="0 0 6.5">
-      <a-camera id="camera" position="0 1.6 0" wasd-controls="acceleration: 25"></a-camera>
+  <main id="haut">
+    <!-- ===== Ouverture : carrousel des salles ===== -->
+    <section class="ouverture" id="salles" aria-roledescription="carrousel" aria-label="Les salles du musée">
+      <div class="diapos" id="diapos"></div>
+      <div class="ouverture-bas">
+        <div class="commandes">
+          <button class="rond" id="precedente" aria-label="Salle précédente">‹</button>
+          <span class="position"><strong id="position">01</strong> / <span id="total">05</span></span>
+          <button class="rond" id="suivante" aria-label="Salle suivante">›</button>
+        </div>
+        <a href="vr.html" class="pilule pilule-pleine">Entrer en réalité virtuelle <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
 
-      <!-- Manettes : mains animées, téléportation (joystick avant), rotation par crans (joystick gauche/droite), saisie (grip) -->
-      <a-entity id="manette-gauche"
-        hand-controls="hand: left"
-        blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .sol; snapTurn: true"
-        saisie></a-entity>
-      <a-entity id="manette-droite"
-        hand-controls="hand: right"
-        blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .sol; snapTurn: true"
-        saisie></a-entity>
-      <!-- Laser de la main droite (gâchette = clic) -->
-      <a-entity id="laser-droit"
-        laser-controls="hand: right; model: false"
-        raycaster="objects: .cliquable; far: 12; lineColor: #9fdcff; lineOpacity: 0.5"></a-entity>
+    <!-- ===== Phrase révélée mot à mot ===== -->
+    <section class="manifeste">
+      <p class="revele">Vingt ans d'avenir à parcourir à pied, salle par salle. Chaque porte franchie vous emmène plus loin dans le temps, en 2D comme en réalité virtuelle.</p>
+    </section>
 
-      <!-- Mains nues (suivi des mains du Quest) : pincer pour saisir -->
-      <a-entity id="main-gauche" hand-tracking-controls="hand: left; modelColor: #d9c3ad" saisie></a-entity>
-      <a-entity id="main-droite" hand-tracking-controls="hand: right; modelColor: #d9c3ad" saisie></a-entity>
-    </a-entity>
+    <!-- ===== Chiffres ===== -->
+    <section class="chiffres">
+      <div><strong data-cible="5">0</strong><span>salles, une par période</span></div>
+      <div><strong data-cible="20">0</strong><span>années d'avenir</span></div>
+      <div><strong data-cible="25">0</strong><span>technologies exposées</span></div>
+      <div><strong data-cible="2">0</strong><span>façons de visiter</span></div>
+    </section>
 
-    <!-- ===== Lumière (pas de lumière ponctuelle : trop coûteux sur le Quest) ===== -->
-    <a-light type="ambient" color="#ffffff" intensity="0.55"></a-light>
-    <a-light type="hemisphere" color="#ffffff" ground-color="#5a5a5a" intensity="0.8"></a-light>
-    <a-light type="directional" color="#ffffff" intensity="0.5" position="2 6 4"></a-light>
+    <!-- ===== Chronologie ===== -->
+    <section class="chronologie" id="chronologie">
+      <p class="etiquette">Chronologie</p>
+      <h2 class="titre-section masque"><span>Le fil du temps</span></h2>
+      <div class="vague" id="vague"></div>
+      <div class="histoire">
+        <div class="annee-collante" aria-hidden="true"><span id="annee-courante">2026</span></div>
+        <div class="ligne-temps">
+          <div class="trait"><i id="trait"></i></div>
+          <ol id="etapes"></ol>
+        </div>
+      </div>
+    </section>
 
-    <!-- ===== Le musée, construit à partir de data/periodes.json et data/technologies.json ===== -->
-    <a-entity id="musee" musee></a-entity>
-  </a-scene>
+    <!-- ===== À propos ===== -->
+    <section class="a-propos" id="a-propos">
+      <p class="etiquette">À propos</p>
+      <div class="a-propos-grille">
+        <p class="grand-texte">Musée 2046 rassemble les technologies qui pourraient transformer nos vies d'ici vingt ans, avec ce qu'elles promettent et ce qu'elles posent comme questions.</p>
+        <p class="petit-texte">Projet conçu en une nuit pour la 20ᵉ édition de la Nuit de l'Info. Le musée se visite ici, ou en réalité virtuelle sur casque Meta Quest : mêmes salles, mêmes fiches, mêmes sources.</p>
+      </div>
+      <figure class="apercu">
+        <img src="assets/images/apercu-vr.png" alt="La salle 2026-2029 dans la visite en réalité virtuelle">
+      </figure>
+    </section>
 
-  <script>
-    // Cache l'aide pendant la VR
-    const scene = document.querySelector('a-scene');
-    scene.addEventListener('enter-vr', () => document.body.classList.add('en-vr'));
-    scene.addEventListener('exit-vr', () => document.body.classList.remove('en-vr'));
+    <!-- ===== Donation ===== -->
+    <section class="donation" id="donation">
+      <p class="etiquette">Soutenir</p>
+      <h2 class="masque"><span>Aidez-nous à ouvrir</span> <span>les salles suivantes.</span></h2>
+      <button class="pilule pilule-pleine pilule-grande" id="bouton-don">Faire un don <span aria-hidden="true">↗</span></button>
+      <p class="note" id="note-don" hidden>Prototype : le don n'est pas actif.</p>
+    </section>
+  </main>
 
-    // Pour tester vite un endroit précis : index.html?pos=0,-3&rot=180 (x,z en mètres, rotation en degrés)
-    const params = new URLSearchParams(location.search);
-    if (params.has('pos')) {
-      const [x, z] = params.get('pos').split(',').map(Number);
-      document.querySelector('#rig').setAttribute('position', `${x || 0} 0 ${z || 0}`);
-    }
-    if (params.has('rot')) document.querySelector('#rig').setAttribute('rotation', `0 ${Number(params.get('rot')) || 0} 0`);
-  </script>
+  <!-- ===== Pied de page ===== -->
+  <footer class="pied">
+    <div class="pied-haut">
+      <nav aria-label="Pages">
+        <a href="#salles">Les salles</a>
+        <a href="#chronologie">Chronologie</a>
+        <a href="#a-propos">À propos</a>
+        <a href="vr.html">Visite VR</a>
+      </nav>
+      <nav aria-label="Informations">
+        <a href="#mentions">Mentions légales</a>
+        <a href="#accessibilite">Accessibilité</a>
+        <a href="https://github.com/musee-vr-ndi2026/musee-vr">Code source</a>
+      </nav>
+    </div>
+    <p class="pied-marque" aria-hidden="true">Musée 2046</p>
+    <p class="pied-bas">2026 · Nuit de l'Info, 20ᵉ édition</p>
+  </footer>
+
+  <!-- ===== Fiche ===== -->
+  <dialog id="fiche" class="fiche">
+    <button class="fermer" aria-label="Fermer">×</button>
+    <div id="fiche-contenu"></div>
+  </dialog>
+
+  <!-- Animations : GSAP + ScrollTrigger (défilement), Lenis (défilement fluide) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="site/app.js"></script>
 </body>
 </html>
