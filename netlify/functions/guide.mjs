@@ -94,13 +94,21 @@ export default async (req) => {
 
     // 3. L'IA rédige la réponse à partir des textes trouvés
     const contexte = morceaux.map((m) => m.contenu).join("\n---\n");
+    // Si le visiteur est devant une œuvre, on le dit à l'IA (1re ligne de sa fiche = son nom)
+    const oeuvreVue = devantUneOeuvre
+      ? morceaux.find((m) => m.oeuvre_id === oeuvreId).contenu.split("\n")[0]
+      : null;
+    const precision = oeuvreVue
+      ? `Le visiteur est devant : ${oeuvreVue} Sauf s'il demande une comparaison, ` +
+        `réponds uniquement à propos de cette œuvre.\n\n`
+      : "";
     const demander = (modele, delaiMs) => nvidia("chat/completions", {
       model: modele,
       temperature: 0.3,
       max_tokens: 1200,
       messages: [
         { role: "system", content: CONSIGNE },
-        { role: "user", content: `Contexte :\n${contexte}\n\nQuestion : ${question}` },
+        { role: "user", content: `Contexte :\n${contexte}\n\n${precision}Question : ${question}` },
       ],
     }, delaiMs);
     let chat;
