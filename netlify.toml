@@ -1,0 +1,9 @@
+# Configuration Netlify
+# - publish   : le dossier du site (ici la racine du dépôt : index.html, js/, css/, data/…)
+# - functions : le dossier des Netlify Functions (le guide : netlify/functions/guide.mjs)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

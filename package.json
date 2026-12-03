@@ -1,0 +1,9 @@
+{
+  "name": "musee-vr",
+  "private": true,
+  "type": "module",
+  "description": "Musée VR – Nuit de l'Info 2026 (site statique + Netlify Function du guide)",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}
