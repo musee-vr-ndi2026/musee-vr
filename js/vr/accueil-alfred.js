@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Composant "accueil-alfred" : un hall d'entrée chaleureux, avec Alfred qui accueille le visiteur.
  * Fichier autonome : il ne modifie pas les autres composants, il AJOUTE des choses dans le hall.
  *
@@ -67,6 +67,25 @@
     return c;
   }
 
+  // Texture prête à l'emploi (créée une seule fois, réutilisée ensuite : pas d'à-coup)
+  function texture(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  function plaquer(el, tex) {
+    const go = () => {
+      const m = el.getObject3D('mesh').material;
+      const premiere = !m.map;
+      m.map = tex;
+      m.transparent = true;
+      if (premiere) m.needsUpdate = true;     // seulement la 1re fois (sinon recompilation inutile)
+    };
+    if (el.hasLoaded && el.getObject3D('mesh')) go();
+    else el.addEventListener('loaded', go, { once: true });
+  }
+
   AFRAME.registerComponent('accueil-alfred', {
     init: function () {
       const el = this.el;
@@ -74,14 +93,15 @@
       // Mobilier (Blender)
       creer(el, 'a-entity', { 'gltf-model': 'url(assets/alfred/accueil.glb)' });
 
-      // Halos chauds sous et derrière les lampadaires
+      // Halos chauds sous et derrière les lampadaires (une seule texture partagée par les 6 halos)
+      const texHalo = texture(halo());
       LAMPES.forEach(([x, z]) => {
         const sol = creer(el, 'a-plane', { position: `${x} 0.02 ${z}`, rotation: '-90 0 0', width: 2.6, height: 2.6,
           material: 'shader: flat; transparent: true; depthWrite: false' });
-        Texte.appliquer(sol, halo());
+        plaquer(sol, texHalo);
         const mur = creer(el, 'a-plane', { position: `${x < 0 ? -4.37 : 4.37} 1.75 ${z}`, rotation: `0 ${x < 0 ? 90 : -90} 0`,
           width: 2.2, height: 2.2, material: 'shader: flat; transparent: true; depthWrite: false' });
-        Texte.appliquer(mur, halo());
+        plaquer(mur, texHalo);
       });
 
       // Alfred, au-dessus du comptoir
@@ -97,10 +117,12 @@
       // Bulle de dialogue, au-dessus et un peu à gauche d'Alfred (côté allée)
       this.bulle = creer(this.pivot, 'a-plane', { position: '-0.25 0.98 0', width: 1.3, height: 0.508,
         material: 'shader: flat; transparent: true; side: double' });
+      // Les 4 bulles sont dessinées d'avance : changer de phrase ne coûte presque rien
+      this.textures = PHRASES.map((p) => texture(bulle(p)));
       this.phrase = -1;
       this.salue = false;
       this.parler(0);
-      this.bulle.setAttribute('visible', false);
+      this.bulle.object3D.visible = false;
 
       this.pCam = new THREE.Vector3();
       this.pAlf = new THREE.Vector3();
@@ -108,10 +130,8 @@
 
     parler: function (n) {
       this.phrase = n % PHRASES.length;
-      const mesh = this.bulle.getObject3D('mesh');
-      if (mesh && mesh.material.map) mesh.material.map.dispose();
-      Texte.appliquer(this.bulle, bulle(PHRASES[this.phrase]));
-      this.bulle.setAttribute('visible', true);
+      plaquer(this.bulle, this.textures[this.phrase]);
+      this.bulle.object3D.visible = true;
     },
 
     tick: function (t, dt) {
@@ -137,7 +157,7 @@
       const proche = Math.hypot(dx, dz) < 6;
       if (proche !== this.salue) {
         this.salue = proche;
-        this.bulle.setAttribute('visible', proche);
+        this.bulle.object3D.visible = proche;
         if (proche && this.phrase !== 0) this.parler(0);
       }
     }

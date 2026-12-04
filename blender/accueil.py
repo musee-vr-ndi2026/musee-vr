@@ -1,4 +1,4 @@
-﻿"""
+"""
 Mobilier chaleureux du hall d'entrée de la visite VR — script Blender.
 
 Lancer depuis le dossier du projet :
@@ -18,6 +18,9 @@ import os
 
 import bpy
 import bmesh
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from optimiser import fusionner_par_materiau
 from mathutils import Vector
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -170,6 +173,8 @@ for dz in (-0.7, 0.7):
     boite(f"Banc_pied{dz}", P(BX, BZ + dz, 0.2), (0.44, 0.07, 0.4), BOIS)
 
 # ---------- Export ----------
+bpy.ops.wm.save_as_mainfile(filepath=BLEND)   # version éditable (objets séparés)
+print("objets fusionnes en", fusionner_par_materiau(), "groupes")
 os.makedirs(os.path.dirname(GLB), exist_ok=True)
 bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.data.objects:
@@ -216,5 +221,4 @@ bpy.ops.render.render(write_still=True)
 # On retire la pièce d'aperçu avant d'enregistrer le .blend (elle n'est pas dans le .glb)
 for o in [o for o in bpy.data.objects if o.name.startswith("apercu_")]:
     bpy.data.objects.remove(o)
-bpy.ops.wm.save_as_mainfile(filepath=BLEND)
 print("ACCUEIL OK", GLB, os.path.getsize(GLB), "octets")

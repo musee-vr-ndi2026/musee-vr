@@ -18,6 +18,9 @@ import sys
 
 import bpy
 import bmesh
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from optimiser import fusionner_par_materiau
 from mathutils import Vector
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -230,6 +233,8 @@ sphere("Noeud_centre", (0, -0.112, BAS - 0.035), (0.017, 0.017, 0.017), ENCRE, a
 alfred.location = (0, 0, 0)
 
 # ---------- Export glTF binaire (.glb) ----------
+bpy.ops.wm.save_as_mainfile(filepath=BLEND)   # version éditable (objets séparés)
+print("objets fusionnes en", fusionner_par_materiau(), "groupes")
 os.makedirs(os.path.dirname(GLB), exist_ok=True)
 bpy.ops.object.select_all(action="DESELECT")
 for o in bpy.data.objects:
@@ -276,5 +281,4 @@ except TypeError:
     pass
 bpy.ops.render.render(write_still=True)
 
-bpy.ops.wm.save_as_mainfile(filepath=BLEND)
 print("ALFRED OK", GLB, os.path.getsize(GLB), "octets ; moteur :", scene.render.engine)

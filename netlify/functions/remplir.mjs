@@ -7,7 +7,8 @@
  *        en-tête obligatoire : x-mot-de-passe: <la valeur de REMPLIR_MOT_DE_PASSE>
  *
  * Ce qu'elle lit (les fichiers de l'équipe, sur le site lui-même) :
- *   data/salles.json (les 5 salles thématiques) et data/objets.json (les 50 objets)
+ *   data/salles.json (les 5 salles thématiques), data/objets.json (les 50 objets)
+ *   et data/fiches.json (fiches détaillées : fonctionnement, repères, promesses, limites, 2046)
  * Donc : on modifie ces fichiers -> on met le site à jour -> on relance POST /api/remplir.
  *
  * Variables d'environnement Netlify : NVIDIA_API_KEY, DATABASE_URL, REMPLIR_MOT_DE_PASSE
@@ -48,8 +49,9 @@ const identifiant = (nom) => nom.replace(/œ/g, "oe").replace(/æ/g, "ae").norma
   .replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
 
-function fabriquerMorceaux(salles, objets) {
+function fabriquerMorceaux(salles, objets, fiches) {
   const morceaux = [];
+  const ficheDe = (nom) => (fiches?.objets || []).find((f) => f.nom === nom);
   const salleDe = (theme) => salles.find((s) => s.theme === theme);
   const presentation = (s) => `la salle ${s.numero} « ${s.theme} » (années ${s.debut} à ${s.fin})`;
 
@@ -57,13 +59,23 @@ function fabriquerMorceaux(salles, objets) {
   //    quand le visiteur la regarde)
   for (const o of objets) {
     const s = salleDe(o.salle);
+    const f = ficheDe(o.nom);
     morceaux.push({
       oeuvre_id: identifiant(o.nom),
-      source: "objets.json",
+      source: f ? "fiches.json" : "objets.json",
       contenu: [
+        // 1re ligne = nom de l'œuvre (guide.mjs s'en sert pour dire devant quoi est le visiteur)
         `${o.nom} : objet exposé dans ${s ? presentation(s) : `la salle « ${o.salle} »`} du Musée 2046.`,
         STATUTS[o.statut] || `Statut : ${o.statut}.`,
         o.description,
+        ...(f ? [
+          `Comment ça marche : ${f.fonctionnement}`,
+          `Repères (dates réelles, approximatives) : ${f.reperes}`,
+          `L'aventure humaine : ${f.aventure_humaine}`,
+          `Promesses : ${f.promesses}`,
+          `Limites et risques : ${f.limites}`,
+          `En 2046 (fiction, scénario imaginé par le musée) : ${f.en_2046}`,
+        ] : []),
       ].join("\n"),
     });
   }
@@ -125,11 +137,12 @@ async function vecteurs(textes) {
 
 export default async (req) => {
   try {
-    const [salles, objets] = await Promise.all([
+    const [salles, objets, fiches] = await Promise.all([
       lireDonnees(req, "/data/salles.json"),
       lireDonnees(req, "/data/objets.json"),
+      lireDonnees(req, "/data/fiches.json").catch(() => null), // facultatif
     ]);
-    const morceaux = fabriquerMorceaux(salles, objets);
+    const morceaux = fabriquerMorceaux(salles, objets, fiches);
 
     // GET = aperçu, sans rien modifier
     if (req.method === "GET") {
