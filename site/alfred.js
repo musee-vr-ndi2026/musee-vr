@@ -35,7 +35,7 @@
     fenetre.hidden = false;
     requestAnimationFrame(() => fenetre.classList.add('ouvert'));
     bouton.setAttribute('ouvert', '');
-    if (!historique.length) dire('alfred', 'Bonjour, je suis Alfred, le majordome du musée. Une technologie, une année entre 2026 et 2046, la visite en réalité virtuelle : que puis-je pour vous ?');
+    if (!historique.length) dire('alfred', 'Bonjour, et bienvenue au Musée 2046. Je suis Alfred, votre majordome pour la visite. Une technologie, une année entre 2026 et 2046, la réalité virtuelle : que puis-je faire pour vous ?');
     setTimeout(() => champ.focus(), 150);
   }
 
@@ -89,7 +89,7 @@
     } catch (err) {
       console.error('[Alfred]', err);
       reflexion.remove();
-      dire('alfred', 'Toutes mes excuses, je n\'arrive pas à répondre pour le moment. Pourriez-vous reformuler ?', true);
+      dire('alfred', 'Toutes mes excuses, un léger contretemps m\'empêche de vous répondre. Auriez-vous l\'amabilité de reformuler ?', true);
     } finally {
       statut.textContent = 'Majordome du musée';
       occupe = false;
@@ -118,7 +118,7 @@
       r = await fetch(API_GUIDE, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, persona: 'alfred' }),
         signal: AbortSignal.timeout(DELAI_MAX),
         credentials: 'omit',
         referrerPolicy: 'strict-origin-when-cross-origin'
