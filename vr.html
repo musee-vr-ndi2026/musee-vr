@@ -58,8 +58,10 @@
     <a-light type="hemisphere" color="#ffffff" ground-color="#b9b5ad" intensity="1.1"></a-light>
     <a-light type="directional" color="#fffaf2" intensity="1.1" position="-3 8 4"></a-light>
 
-    <!-- ===== Le musée : hall d'entrée + salle 01 Énergie (plan : data/vr/salle1.json, fiches : data/objets.json) ===== -->
+    <!-- ===== Le musée : hall d'entrée, salle 01 Énergie, couloir, salle 02 Informatique et IA
+         (plans : data/vr/salleN.json, fiches : data/objets.json). Salle 02 = 15 m (salle 01) + 4 m (couloir) plus au nord. ===== -->
     <a-entity id="salle-1" salle-musee="src: data/vr/salle1.json; hall: true"></a-entity>
+    <a-entity id="salle-2" salle-musee="src: data/vr/salle2.json" position="0 0 -19"></a-entity>
   </a-scene>
 
   <script>

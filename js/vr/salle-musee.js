@@ -114,30 +114,88 @@
         material: `color: ${COULEURS.plafond}; side: double` });
       this.puitsDeLumiere(racine, W, D, H);
 
-      // Murs : nord plein, sud avec la porte d'entrée, est et ouest pleins
-      this.mur(racine, `0 0 ${-D / 2}`, 0, W + EPAISSEUR, H, false);
+      // Murs : sud avec la porte d'entrée, nord avec une porte si la visite continue (porteNord), est et ouest pleins
+      this.mur(racine, `0 0 ${-D / 2}`, 0, W + EPAISSEUR, H, !!s.porteNord);
       this.mur(racine, `0 0 ${D / 2}`, 180, W + EPAISSEUR, H, true);
       this.mur(racine, `${W / 2} 0 0`, -90, D + EPAISSEUR, H, false);
       this.mur(racine, `${-W / 2} 0 0`, 90, D + EPAISSEUR, H, false);
 
-      // Motif mural de la salle (Énergie : ondes), sur la moitié droite du mur nord et sur le mur est
-      if (s.motif === 'ondes') {
-        const textureOndes = Texte.ondes(2048, 512);
+      // Motif mural de la salle (Énergie : ondes, Informatique et IA : circuits), sur la moitié droite du mur nord
+      // (à droite de la porte s'il y en a une) et sur le mur est
+      if (s.motif === 'ondes' || s.motif === 'circuits') {
+        const textureMotif = s.motif === 'ondes' ? Texte.ondes(2048, 512) : Texte.circuits(2048, 512);
         const motif = (pos, rot, largeur) => {
           const p = creer(racine, 'a-plane', { position: pos, rotation: rot, width: largeur, height: largeur / 4,
             material: 'shader: flat; transparent: true; opacity: 0.9' });
-          Texte.appliquer(p, textureOndes);
+          Texte.appliquer(p, textureMotif);
         };
-        motif(`${W / 4} 2.45 ${-D / 2 + EPAISSEUR / 2 + 0.01}`, '0 0 0', W / 2 - 0.3);
+        const debut = s.porteNord ? LARGEUR_PORTE / 2 + 0.4 : 0.15;   // le motif ne passe pas au-dessus de la porte
+        const largeurNord = Math.min(W / 2 - 0.15 - debut, 8);
+        motif(`${debut + largeurNord / 2} 2.45 ${-D / 2 + EPAISSEUR / 2 + 0.01}`, '0 0 0', largeurNord);
         motif(`${W / 2 - EPAISSEUR / 2 - 0.01} 2.45 0`, '0 -90 0', D - 0.6);
       }
+
+      // Allée d'entrée : bande grise au sol avec une ligne pointillée, de la porte vers le centre de la salle
+      if (s.allee) this.allee(racine, s.allee, D);
+
+      // Suite de la visite au nord : couloir vers la salle suivante, ou voile « prochainement »
+      if (s.porteNord === 'voile') this.voile(racine, D, s.voile);
+      else if (s.porteNord && s.couloirNord) this.couloir(racine, D, H, s.couloirNord);
 
       // Objets et plantes
       s.objets.forEach((o) => this.objet(racine, o));
       (s.plantes || []).forEach((p) => this.plante(racine, p));
 
-      // Inscription au-dessus de la porte, côté hall
+      // Inscription au-dessus de la porte d'entrée (côté hall ou couloir), et hall d'accueil pour la première salle
+      this.inscription();
       if (this.data.hall) this.hall(W, D, H);
+    },
+
+    // Bande grise au sol (allée d'entrée), qui part de la porte
+    allee: function (parent, a, D) {
+      const z = D / 2 - a.longueur / 2;
+      creer(parent, 'a-plane', { position: `0 0.004 ${z}`, rotation: '-90 0 0', width: a.largeur, height: a.longueur,
+        material: 'shader: flat; color: #e2dfd8' });
+      [-1, 1].forEach((c) => creer(parent, 'a-plane', { position: `${c * a.largeur / 2} 0.005 ${z}`, rotation: '-90 0 0',
+        width: 0.03, height: a.longueur, material: 'shader: flat; color: #bdb9b1' }));
+      for (let t = 0.25; t < a.longueur - 0.2; t += 0.55) {
+        creer(parent, 'a-plane', { position: `0 0.005 ${D / 2 - t - 0.15}`, rotation: '-90 0 0', width: 0.05, height: 0.3,
+          material: 'shader: flat; color: #8f8c86' });
+      }
+    },
+
+    // Couloir entre la porte nord et la salle suivante (même DA : murs blancs, bandeau gris, sol en dalles)
+    couloir: function (parent, D, H, longueur) {
+      const Wc = LARGEUR_PORTE + 1.2;
+      const z = -D / 2 - longueur / 2;
+      const sol = creer(parent, 'a-plane', { class: 'sol', position: `0 0 ${z}`, rotation: '-90 0 0', width: Wc, height: longueur + EPAISSEUR,
+        material: `color: ${COULEURS.sol}; roughness: 0.9` });
+      texturer(sol, textureSol(), Wc / 2.4, longueur / 2.4);
+      creer(parent, 'a-plane', { position: `0 ${H} ${z}`, rotation: '90 0 0', width: Wc, height: longueur + EPAISSEUR,
+        material: `color: ${COULEURS.plafond}; side: double` });
+      this.mur(parent, `${Wc / 2} 0 ${z}`, -90, longueur, H, false);
+      this.mur(parent, `${-Wc / 2} 0 ${z}`, 90, longueur, H, false);
+      // Un puits de lumière au milieu du couloir
+      creer(parent, 'a-plane', { position: `0 ${H - 0.02} ${z}`, rotation: '90 0 0', width: Wc - 1, height: longueur * 0.5,
+        material: 'shader: flat; color: #ffffff; side: double' });
+    },
+
+    // Porte nord fermée par un voile clair : la suite de la visite est en préparation
+    voile: function (parent, D, texte) {
+      const z = -D / 2 - EPAISSEUR / 2 + 0.02;
+      creer(parent, 'a-plane', { position: `0 ${HAUTEUR_PORTE / 2} ${z}`, width: LARGEUR_PORTE, height: HAUTEUR_PORTE,
+        material: 'shader: flat; color: #f7f6f3; opacity: 0.92; transparent: true' });
+      const p = creer(parent, 'a-plane', { position: `0 1.55 ${z + 0.01}`, width: 1.9, height: 1.07,
+        material: 'shader: flat; transparent: true' });
+      Texte.appliquer(p, Texte.blocClair('Prochainement', [texte || 'La suite de la visite est en préparation.']));
+    },
+
+    // Inscription au-dessus de la porte d'entrée, côté extérieur : « SALLE 02 · 2030 — 2033 / Informatique et IA »
+    inscription: function () {
+      const s = this.salle;
+      const insc = creer(this.el, 'a-plane', { position: `0 ${HAUTEUR_PORTE + 0.6} ${EPAISSEUR / 2 + 0.01}`, width: 3.6, height: 0.9,
+        material: 'shader: flat; transparent: true' });
+      Texte.appliquer(insc, Texte.inscription(`SALLE ${String(s.numero).padStart(2, '0')} · ${s.debut} — ${s.fin}`, s.theme));
     },
 
     // Mur construit à plat le long de X (face intérieure vers +z), puis tourné. Bandeau gris et filet côté salle.
@@ -327,12 +385,6 @@
         creer(hall, 'a-box', { position: `${x} ${H / 2} ${-Dh / 2}`, width: cote, height: H, depth: EPAISSEUR,
           material: `color: ${COULEURS.mur}` });
       });
-
-      // Inscription au-dessus de la porte : « SALLE 01 — ÉNERGIE · 2026 — 2029 »
-      const s = this.salle;
-      const insc = creer(this.el, 'a-plane', { position: `0 ${HAUTEUR_PORTE + 0.6} ${EPAISSEUR / 2 + 0.01}`, width: 3.6, height: 0.9,
-        material: 'shader: flat; transparent: true' });
-      Texte.appliquer(insc, Texte.inscription(`SALLE ${String(s.numero).padStart(2, '0')} · ${s.debut} — ${s.fin}`, s.theme));
 
       // Panneaux d'accueil de part et d'autre de la porte
       const accueil = creer(this.el, 'a-plane', { position: `-2.85 1.75 ${EPAISSEUR / 2 + 0.01}`, width: 2.8, height: 1.575,

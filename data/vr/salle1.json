@@ -153,5 +153,7 @@
       "z": -6.6,
       "taille": 0.9
     }
-  ]
+  ],
+  "porteNord": true,
+  "couloirNord": 4
 }

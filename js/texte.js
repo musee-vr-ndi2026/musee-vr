@@ -213,7 +213,9 @@ window.Texte = (function () {
     ctx.font = `500 44px ${SANS}`;
     ctx.fillText(haut, 512, 70);
     ctx.fillStyle = '#141414';
-    ctx.font = `600 110px ${SERIF}`;
+    let taille = 110;                                  // réduit la police si le nom de salle est long
+    ctx.font = `600 ${taille}px ${SERIF}`;
+    while (ctx.measureText(bas).width > 980 && taille > 50) { taille -= 4; ctx.font = `600 ${taille}px ${SERIF}`; }
     ctx.fillText(bas, 512, 200);
     return c;
   }
@@ -237,5 +239,32 @@ window.Texte = (function () {
     return c;
   }
 
-  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes };
+  // Motif mural : pistes de circuit imprimé (salle Informatique et IA) — traits fins horizontaux, coudes à 45°,
+  // pastilles aux extrémités. Tirage pseudo-aléatoire fixe : le motif est le même à chaque visite.
+  function circuits(l, h) {
+    const c = canvas(l || 2048, h || 512);
+    const ctx = c.getContext('2d');
+    let graine = 7;
+    const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+    ctx.strokeStyle = 'rgba(90, 90, 90, 0.55)';
+    ctx.fillStyle = 'rgba(90, 90, 90, 0.55)';
+    ctx.lineWidth = 2;
+    const pas = c.height / 18;
+    for (let k = 1; k < 18; k++) {
+      let x = hasard() * c.width * 0.25, y = k * pas;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.moveTo(x, y);
+      const fin = c.width * (0.6 + hasard() * 0.4);
+      while (x < fin) {
+        x += 60 + hasard() * 260; ctx.lineTo(x, y);
+        const d = (hasard() < 0.5 ? -1 : 1) * pas * (hasard() < 0.5 ? 1 : 2);
+        if (y + d > pas * 0.5 && y + d < c.height - pas * 0.5) { x += Math.abs(d); y += d; ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    return c;
+  }
+
+  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits };
 })();

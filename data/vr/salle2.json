@@ -1,0 +1,154 @@
+{
+  "numero": 2,
+  "theme": "Informatique et IA",
+  "debut": 2030,
+  "fin": 2033,
+  "largeur": 18,
+  "profondeur": 15,
+  "hauteur": 5,
+  "motif": "circuits",
+  "porteNord": "voile",
+  "voile": "Salles 03 · Santé et 04 · Espace : la suite de la visite est en préparation.",
+  "allee": {
+    "largeur": 1.6,
+    "longueur": 4.2
+  },
+  "note": "Coordonnées en mètres, relevées sur plan_2d_salle02_informatique_ia_final.png à 85 px = 1 m (même échelle et même orientation que la salle 1). x : vers l'est, z : vers le sud (côté entrée, depuis le couloir de la salle 1). Centre de la salle = 0,0. « zone » : où le visiteur se place pour découvrir l'objet (calculée si absente). Tous les objets sont sur socle, comme sur l'image de la salle (DA).",
+  "objets": [
+    {
+      "numero": 11,
+      "modele": "assets/models/salle2/11-ordinateur-quantique.glb",
+      "x": 0.0,
+      "z": -0.98,
+      "support": "podium",
+      "rayon": 1.45,
+      "taille": 2.9,
+      "zone": {
+        "x": 0,
+        "z": 2.6
+      }
+    },
+    {
+      "numero": 12,
+      "modele": "assets/models/salle2/12-casque-cerveau-machine.glb",
+      "x": -5.85,
+      "z": -2.27,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.6,
+      "saisissable": true
+    },
+    {
+      "numero": 13,
+      "modele": "assets/models/salle2/13-robot-domestique.glb",
+      "x": -6.49,
+      "z": 0.66,
+      "support": "estrade",
+      "largeurSupport": 2.76,
+      "profondeurSupport": 1.75,
+      "taille": 1.6,
+      "zone": {
+        "x": -4.1,
+        "z": 0.66
+      },
+      "rotation": 90
+    },
+    {
+      "numero": 14,
+      "modele": "assets/models/salle2/14-lunettes-ar.glb",
+      "x": 2.91,
+      "z": -5.02,
+      "support": "socle",
+      "rayon": 0.6,
+      "taille": 0.45,
+      "saisissable": true
+    },
+    {
+      "numero": 15,
+      "modele": "assets/models/salle2/15-ecran-holographique.glb",
+      "x": 6.97,
+      "z": 1.31,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.6,
+      "saisissable": true
+    },
+    {
+      "numero": 16,
+      "modele": "assets/models/salle2/16-serveur-ia.glb",
+      "x": -4.23,
+      "z": -4.54,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.7,
+      "saisissable": true
+    },
+    {
+      "numero": 17,
+      "modele": "assets/models/salle2/17-smartphone-enroulable.glb",
+      "x": 6.64,
+      "z": -1.62,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 0.5,
+      "saisissable": true
+    },
+    {
+      "numero": 18,
+      "modele": "assets/models/salle2/18-gant-haptique.glb",
+      "x": -4.56,
+      "z": 4.56,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.5,
+      "saisissable": true
+    },
+    {
+      "numero": 19,
+      "modele": "assets/models/salle2/19-puce-neuromorphique.glb",
+      "x": 4.21,
+      "z": 4.56,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.45,
+      "saisissable": true
+    },
+    {
+      "numero": 20,
+      "modele": "assets/models/salle2/20-drone-assistant.glb",
+      "x": 5.18,
+      "z": -3.89,
+      "support": "socle",
+      "rayon": 0.6,
+      "taille": 0.6,
+      "saisissable": true
+    }
+  ],
+  "plantes": [
+    {
+      "x": -2.54,
+      "z": -6.18,
+      "taille": 1.15
+    },
+    {
+      "x": -1.62,
+      "z": -5.85,
+      "taille": 0.85
+    },
+    {
+      "x": -8.12,
+      "z": 2.74,
+      "taille": 1.15
+    },
+    {
+      "x": 8.2,
+      "z": -6.6,
+      "taille": 1.0
+    },
+    {
+      "x": -8.2,
+      "z": -6.6,
+      "taille": 0.9
+    }
+  ]
+}

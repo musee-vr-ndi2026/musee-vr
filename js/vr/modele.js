@@ -6,6 +6,30 @@
  * - taille : dimension voulue (mètres) de la plus grande mesure du modèle (ou de sa largeur avec mode: horizontal)
  * - Le modèle est centré horizontalement et posé sur y = 0 (le dessus du socle).
  */
+// Carte de reflets partagée : petite pièce claire (murs blanc cassé, sol plus foncé, trois panneaux lumineux au plafond)
+let REFLET = null;
+function refletMusee(renderer) {
+  if (REFLET || !renderer) return REFLET;
+  const piece = new THREE.Scene();
+  const boite = new THREE.Mesh(new THREE.BoxGeometry(10, 5, 10),
+    new THREE.MeshBasicMaterial({ color: 0xd8d6d0, side: THREE.BackSide }));
+  boite.position.y = 2.5;
+  piece.add(boite);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: 0x8f8c86 }));
+  sol.rotation.x = -Math.PI / 2; sol.position.y = 0.01;
+  piece.add(sol);
+  [-3, 0, 3].forEach((x) => {
+    const panneau = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    panneau.material.color.multiplyScalar(3);         // plus lumineux que le blanc : de vrais reflets brillants
+    panneau.rotation.x = Math.PI / 2; panneau.position.set(x, 4.98, 0);
+    piece.add(panneau);
+  });
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  REFLET = pmrem.fromScene(piece, 0.02).texture;
+  pmrem.dispose();
+  return REFLET;
+}
+
 AFRAME.registerComponent('ajuster-modele', {
   schema: {
     taille: { default: 1 },
@@ -48,6 +72,16 @@ AFRAME.registerComponent('ajuster-modele', {
       : this.data.mode === 'horizontal' ? Math.max(taille.x, taille.z)
         : Math.max(taille.x, taille.y, taille.z);
     const echelle = this.data.taille / reference;
+
+    // Reflets : sans environnement, les métaux (or, acier, cuivre…) rendent presque noir.
+    // On leur donne le reflet d'une salle blanche à puits de lumière, calculé une seule fois pour tous les modèles.
+    const env = refletMusee(this.el.sceneEl.renderer);
+    if (env) racine.traverse((o) => {
+      if (!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+        if (m && 'envMap' in m && !m.envMap) { m.envMap = env; m.envMapIntensity = 0.9; m.needsUpdate = true; }
+      });
+    });
 
     racine.scale.setScalar(echelle);
     racine.position.set(-centre.x * echelle, -boite.min.y * echelle, -centre.z * echelle);
