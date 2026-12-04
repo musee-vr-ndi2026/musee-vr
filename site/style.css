@@ -151,8 +151,14 @@ img { display: block; max-width: 100%; }
 .a-propos-grille { display: grid; grid-template-columns: 1.6fr 1fr; gap: 64px; align-items: end; }
 .grand-texte { margin: 0; font: 400 clamp(26px, 2.8vw, 38px)/1.3 var(--serif); }
 .petit-texte { margin: 0; color: var(--gris); font-size: 16px; }
-.apercu { margin: 64px 0 0; border-radius: 4px; overflow: hidden; }
-.apercu img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+.apercu { margin: 64px 0 0; }
+.apercu-piste { border-radius: 4px; overflow: hidden; background: #000; }
+.apercu-diapo { margin: 0; animation: apercu-fondu 0.4s ease; }
+.apercu img, .apercu video { display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+.apercu video { aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+.apercu-commandes { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+@keyframes apercu-fondu { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .apercu-diapo { animation: none; } }
 
 /* ---------- Donation ---------- */
 .donation { padding: 180px var(--marge); text-align: center; display: flex; flex-direction: column; align-items: center; }

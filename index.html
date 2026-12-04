@@ -84,9 +84,21 @@
         <p class="grand-texte">Musée 2046 rassemble les technologies qui pourraient transformer nos vies d'ici vingt ans, avec ce qu'elles promettent et ce qu'elles posent comme questions.</p>
         <p class="petit-texte">Projet conçu en une nuit pour la 20ᵉ édition de la Nuit de l'Info. Le musée se visite ici, ou en réalité virtuelle sur casque Meta Quest : mêmes salles, mêmes fiches, mêmes sources.</p>
       </div>
-      <figure class="apercu">
-        <img src="assets/images/apercu-vr.jpg" alt="Le hall d'entrée de la visite en réalité virtuelle, avec Alfred au comptoir">
-      </figure>
+      <div class="apercu" id="apercu" aria-roledescription="carrousel" aria-label="Présentation du musée">
+        <div class="apercu-piste">
+          <figure class="apercu-diapo actif" aria-roledescription="diapositive" aria-label="1 sur 2">
+            <img src="assets/images/apercu-vr.jpg" alt="Le hall d'entrée de la visite en réalité virtuelle, avec Alfred au comptoir">
+          </figure>
+          <figure class="apercu-diapo" aria-roledescription="diapositive" aria-label="2 sur 2" hidden>
+            <video src="assets/videos/presentation.mp4" poster="assets/videos/presentation-affiche.jpg" muted playsinline loop controls preload="none" aria-label="Vidéo de présentation du musée (sans son)"></video>
+          </figure>
+        </div>
+        <div class="apercu-commandes">
+          <button class="rond" id="apercu-prec" aria-label="Diapositive précédente">‹</button>
+          <span class="position"><strong id="apercu-pos">01</strong> / 02</span>
+          <button class="rond" id="apercu-suiv" aria-label="Diapositive suivante">›</button>
+        </div>
+      </div>
     </section>
 
     <!-- ===== Donation ===== -->
@@ -147,6 +159,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous"></script>
   <script src="site/app.js"></script>
+  <script src="site/apercu.js"></script>
   <script src="site/alfred-bouton.js"></script>
   <script src="site/alfred.js"></script>
 </body>
