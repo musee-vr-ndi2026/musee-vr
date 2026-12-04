@@ -8,12 +8,10 @@
   <link rel="icon" href="logo/kit/web/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="logo/kit/web/apple-touch-icon.png">
   <link rel="stylesheet" href="site/style.css">
-  <script>
-    // Thème choisi précédemment (clair par défaut), appliqué avant l'affichage pour éviter un flash
-    // (?theme=sombre ou ?theme=clair dans l'adresse force le mode, pratique pour partager ou tester)
-    const choixTheme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('musee-theme');
-    if (choixTheme === 'sombre') document.documentElement.dataset.theme = 'sombre';
-  </script>
+  <!-- Sécurité : seules nos ressources, les bibliothèques d'animation (jsdelivr) et l'API du guide sont autorisées -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://musee-vr.netlify.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script src="site/theme.js"></script>
 </head>
 <body>
 
@@ -39,13 +37,16 @@
     <!-- ===== Ouverture : carrousel des salles ===== -->
     <section class="ouverture" id="salles" aria-roledescription="carrousel" aria-label="Les salles du musée">
       <div class="diapos" id="diapos"></div>
+      <!-- Commandes du carrousel, juste sous le titre de la salle -->
+      <div class="commandes">
+        <button class="rond" id="precedente" aria-label="Salle précédente">‹</button>
+        <span class="position"><strong id="position">01</strong> / <span id="total">05</span></span>
+        <button class="rond" id="suivante" aria-label="Salle suivante">›</button>
+      </div>
+      <!-- Accès VR, au premier plan : juste sous l'image, à droite -->
+      <a href="vr.html" class="pilule pilule-pleine entree-vr">Entrer en réalité virtuelle <span aria-hidden="true">↗</span></a>
       <div class="ouverture-bas">
-        <div class="commandes">
-          <button class="rond" id="precedente" aria-label="Salle précédente">‹</button>
-          <span class="position"><strong id="position">01</strong> / <span id="total">05</span></span>
-          <button class="rond" id="suivante" aria-label="Salle suivante">›</button>
-        </div>
-        <a href="vr.html" class="pilule pilule-pleine">Entrer en réalité virtuelle <span aria-hidden="true">↗</span></a>
+        <a class="pilule" href="#chronologie">Voir les technologies</a>
       </div>
     </section>
 
@@ -122,10 +123,31 @@
     <div id="fiche-contenu"></div>
   </dialog>
 
+  <!-- ===== Alfred, le majordome du musée (bulle fixe + discussion) ===== -->
+  <alfred-bouton texte="Une question ?"></alfred-bouton>
+  <section class="alfred-chat" id="alfred-chat" role="dialog" aria-labelledby="alfred-nom" hidden>
+    <header class="alfred-entete">
+      <img class="pour-clair" src="assets/alfred/alfred-avatar.svg" alt="" width="44" height="44">
+      <img class="pour-sombre" src="assets/alfred/alfred-avatar-sombre.svg" alt="" width="44" height="44">
+      <div>
+        <strong id="alfred-nom">Alfred</strong>
+        <span class="alfred-statut" id="alfred-statut">Majordome du musée</span>
+      </div>
+      <button class="alfred-fermer" id="alfred-fermer" type="button" aria-label="Fermer la discussion">×</button>
+    </header>
+    <div class="alfred-messages" id="alfred-messages" aria-live="polite" data-lenis-prevent></div>
+    <form class="alfred-form" id="alfred-form">
+      <input id="alfred-question" type="text" placeholder="Écrire à Alfred…" autocomplete="off" maxlength="500" aria-label="Votre message pour Alfred">
+      <button type="submit" aria-label="Envoyer">↑</button>
+    </form>
+  </section>
+
   <!-- Animations : GSAP + ScrollTrigger (défilement), Lenis (défilement fluide) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous"></script>
   <script src="site/app.js"></script>
+  <script src="site/alfred-bouton.js"></script>
+  <script src="site/alfred.js"></script>
 </body>
 </html>

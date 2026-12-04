@@ -84,25 +84,26 @@ img { display: block; max-width: 100%; }
 [data-theme="sombre"] .theme svg { transform: rotate(180deg); }
 
 /* ---------- Ouverture : carrousel des salles ---------- */
-.ouverture { padding: 104px var(--marge) 0; }
+.ouverture { --h-image: min(50vh, 600px); position: relative; padding: 104px var(--marge) 0; }
 .diapos { display: grid; }
 .diapo { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0.7s; }
 .diapo.active { opacity: 1; visibility: visible; }
-.diapo-image { height: min(50vh, 600px); border-radius: 4px; background: var(--image) center / cover no-repeat; }
+.diapo-image { height: var(--h-image); border-radius: 4px; background: var(--image) center / cover no-repeat; }
 .diapo-image.vide { display: grid; place-items: center; }
 .diapo-image.vide span { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris-clair); }
-.diapo-texte { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding-top: 28px; }
+.diapo-texte { padding-top: 28px; }
 .diapo .numero { grid-column: 1; display: block; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); margin-bottom: 8px; }
 .diapo h1 { grid-column: 1; font-size: clamp(48px, 7vw, 104px); letter-spacing: -0.02em; line-height: 1; overflow: hidden; padding-bottom: 0.08em; }
 .diapo h1 span { display: inline-block; }
 .diapo h1 .tiret { color: var(--gris-clair); }
 .diapo .titre { grid-column: 1; margin: 0; font: 400 22px var(--serif); color: var(--gris); }
-.diapo .liens { grid-column: 2; grid-row: 2 / span 2; display: flex; gap: 10px; align-self: end; }
 .ouverture-bas {
   display: flex; justify-content: space-between; align-items: center; gap: 20px;
   margin-top: 32px; padding: 24px 0 0; border-top: 1px solid var(--ligne);
 }
-.commandes { display: flex; align-items: center; gap: 14px; }
+.commandes { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+/* Bouton VR au premier plan : aligné sous l'image, à droite, sur la ligne « Salle 01 / 05 » */
+.entree-vr { position: absolute; right: var(--marge); top: calc(104px + var(--h-image) + 22px); }
 .position { font-size: 14px; color: var(--gris); font-variant-numeric: tabular-nums; }
 .position strong { color: var(--encre); font-weight: 500; }
 
@@ -187,13 +188,65 @@ dialog::backdrop { background: var(--voile); }
 .fiche .enjeux strong { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; color: var(--encre); }
 .fiche .provisoire { font-size: 13px; color: var(--gris); }
 
+/* ---------- Alfred : bulle fixe et fenêtre de discussion ---------- */
+alfred-bouton { --alfred-taille: 90px; --alfred-marge: 24px; }
+/* Laisse la place à la bulle d'Alfred pour le bouton « Entrer en réalité virtuelle » */
+.alfred-chat {
+  position: fixed; right: 24px; bottom: 130px; z-index: 999;
+  width: min(380px, calc(100vw - 32px)); height: min(540px, calc(100vh - 170px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--papier); color: var(--encre); border: 1px solid var(--ligne); border-radius: 24px;
+  opacity: 0; transform: translateY(12px); transform-origin: bottom right;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.alfred-chat.ouvert { opacity: 1; transform: none; }
+.alfred-chat[hidden] { display: none; }
+.alfred-entete { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px 18px; border-bottom: 1px solid var(--ligne); }
+.alfred-entete img { width: 44px; height: 44px; flex: none; }
+.alfred-entete strong { display: block; font: 400 22px/1.1 var(--serif); }
+.alfred-entete span { font-size: 13px; color: var(--gris); }
+.alfred-fermer {
+  margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--ligne);
+  background: transparent; color: var(--encre); font-size: 20px; line-height: 1; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.alfred-fermer:hover { background: var(--encre); color: var(--papier); }
+.alfred-messages { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.alfred-msg { max-width: 85%; padding: 11px 15px; border-radius: 18px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; }
+.alfred-msg-alfred { align-self: flex-start; background: var(--beige); border-bottom-left-radius: 6px; }
+.alfred-msg-visiteur { align-self: flex-end; background: var(--encre); color: var(--papier); border-bottom-right-radius: 6px; }
+.alfred-msg-alfred.arrive { animation: alfred-arrive 0.25s ease-out; }
+@keyframes alfred-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Bulle de réflexion : trois points qui sautillent, seulement pendant qu'Alfred prépare sa réponse */
+.alfred-reflexion { display: inline-flex; align-items: center; gap: 5px; padding: 15px 17px; animation: alfred-arrive 0.2s ease-out; }
+.alfred-reflexion i { width: 7px; height: 7px; border-radius: 50%; background: var(--gris); animation: alfred-point 1s ease-in-out infinite; }
+.alfred-reflexion i:nth-child(2) { animation-delay: 0.15s; }
+.alfred-reflexion i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes alfred-point { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-5px); opacity: 1; } }
+.alfred-entete .alfred-statut { transition: color 0.2s; }
+.alfred-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ligne); }
+.alfred-form input {
+  flex: 1; min-width: 0; padding: 11px 16px; border: 1px solid var(--ligne); border-radius: 999px;
+  background: var(--beige); color: var(--encre); font: 15px var(--sans); outline: none;
+}
+.alfred-form input:focus { border-color: var(--encre); }
+.alfred-form button {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--encre); color: var(--papier); font-size: 18px;
+}
+@media (max-width: 560px) {
+  alfred-bouton { --alfred-taille: 72px; --alfred-marge: 16px; }
+  .alfred-chat { right: 12px; left: 12px; width: auto; bottom: 100px; height: min(70vh, calc(100vh - 124px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alfred-chat { transition: none; }
+  .alfred-msg-alfred.arrive, .alfred-reflexion, .alfred-reflexion i { animation: none; }
+}
+
 /* ---------- Petits écrans ---------- */
 @media (max-width: 860px) {
   .menu > a:not(.pilule) { display: none; }
   .logo img { height: 32px; }
-  .diapo-texte { grid-template-columns: 1fr; }
-  .diapo .liens { grid-column: 1; grid-row: auto; }
-  .ouverture-bas { flex-direction: column-reverse; align-items: flex-start; }
+  .entree-vr { position: static; margin-top: 20px; }
   .chiffres { grid-template-columns: repeat(2, 1fr); }
   .chiffres div:nth-child(3) { border-left: 0; }
   .histoire { grid-template-columns: 1fr; }
@@ -202,7 +255,7 @@ dialog::backdrop { background: var(--voile); }
 }
 
 /* ---------- Mode capture d'écran (?capture) ---------- */
-.capture .diapo-image { height: 560px; }
+.capture .ouverture { --h-image: 560px; }
 .capture .manifeste { padding: 120px var(--marge) 80px; }
 .capture .chronologie, .capture .a-propos { padding-top: 120px; }
 .capture .donation { padding: 140px var(--marge); }

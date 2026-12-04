@@ -61,9 +61,6 @@ function construireCarrousel(periodes) {
         <span class="numero">Salle ${String(p.numero).padStart(2, '0')} / ${total}</span>
         <h1><span>${p.debut}</span> <span class="tiret">—</span> <span>${p.fin}</span></h1>
         <p class="titre">${p.actif ? echapper(p.titre) : 'Salle en préparation'}</p>
-        <div class="liens">
-          <a class="pilule" href="#chronologie">Voir les technologies</a>
-        </div>
       </div>
     </article>`).join('');
 
