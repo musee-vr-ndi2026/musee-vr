@@ -69,7 +69,7 @@
     // On attend un court instant : les salles créent leurs modèles en plusieurs fois
     clearTimeout(verifTimer);
     verifTimer = setTimeout(() => {
-      if (!fini && modeles.size && prets.size >= modeles.size) terminer();
+      if (!fini && mainsPretes && modeles.size && prets.size >= modeles.size) terminer();
     }, 700);
   }
 
@@ -168,7 +168,9 @@
       // three.js ne compile que le visible, donc on montre tout le temps de la compilation
       const caches = [];
       scene.object3D.traverse((o) => { if (!o.visible) { caches.push(o); o.visible = true; } });
+      mainsChargees.forEach((m) => scene.object3D.add(m));     // mains du Quest : compilées puis retirées
       renderer.compile(scene.object3D, camera);
+      mainsChargees.forEach((m) => scene.object3D.remove(m));
       caches.forEach((o) => { o.visible = false; });
     } catch (e) {
       console.warn('[prechargement] préparation incomplète :', e);
@@ -198,10 +200,25 @@
     }));
   }
 
+  // ---------- Mains du Quest (suivi des mains) : A-Frame ne les télécharge qu'à la 1re détection ----------
+  // On les charge dès maintenant (cache) et on les prépare pour la carte graphique avec le reste.
+  const MAINS = ['https://cdn.aframe.io/controllers/oculus-hands/v4/left.glb',
+    'https://cdn.aframe.io/controllers/oculus-hands/v4/right.glb'];
+  let mainsPretes = false;
+  const mainsChargees = [];
+  function prechargerMains() {
+    if (!THREE.GLTFLoader) { mainsPretes = true; return; }
+    const loader = new THREE.GLTFLoader();
+    let restant = MAINS.length;
+    const fin = () => { if (--restant === 0) { mainsPretes = true; verifier(); } };
+    MAINS.forEach((url) => loader.load(url, (g) => { mainsChargees.push(g.scene); fin(); }, undefined, fin));
+  }
+
   // ---------- Démarrage : on repère tous les modèles, même ceux créés plus tard ----------
   function demarrer() {
     const scene = document.querySelector('a-scene');
     if (!scene) return;
+    prechargerMains();
     scene.querySelectorAll('[gltf-model]').forEach(suivre);
     new MutationObserver((changes) => {
       changes.forEach((c) => c.addedNodes.forEach((n) => {
