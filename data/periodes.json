@@ -10,8 +10,8 @@
     "accent": "#4fc3f7",
     "image": "assets/images/salle-2026.jpg"
   },
-  { "numero": 2, "debut": 2030, "fin": 2033, "titre": "À définir", "actif": false, "accent": "#64b5f6" },
-  { "numero": 3, "debut": 2034, "fin": 2037, "titre": "À définir", "actif": false, "accent": "#7986cb" },
-  { "numero": 4, "debut": 2038, "fin": 2041, "titre": "À définir", "actif": false, "accent": "#9575cd" },
-  { "numero": 5, "debut": 2042, "fin": 2046, "titre": "À définir", "actif": false, "accent": "#ba68c8" }
+  { "numero": 2, "debut": 2030, "fin": 2033, "titre": "À définir", "actif": false, "accent": "#64b5f6", "image": "assets/images/salle-2030.jpg" },
+  { "numero": 3, "debut": 2034, "fin": 2037, "titre": "À définir", "actif": false, "accent": "#7986cb", "image": "assets/images/salle-2034.jpg" },
+  { "numero": 4, "debut": 2038, "fin": 2041, "titre": "À définir", "actif": false, "accent": "#9575cd", "image": "assets/images/salle-2038.jpg" },
+  { "numero": 5, "debut": 2042, "fin": 2046, "titre": "À définir", "actif": false, "accent": "#ba68c8", "image": "assets/images/salle-2042.jpg" }
 ]
