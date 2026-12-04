@@ -9,7 +9,8 @@
        style/img/media élargis car A-Frame injecte du style en ligne et des textures data:/blob:.
        À tester dans le casque avant l'événement : si un modèle de main ne se charge pas, ajouter
        son origine à img-src / connect-src. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://aframe.io https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.aframe.io; media-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://aframe.io https://cdn.aframe.io https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <!-- CSP : 'unsafe-eval' : obligatoire pour A-Frame (il compile ses shaders avec new Function). Sans lui, la VR ne démarre pas. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://aframe.io https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.aframe.io; media-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://aframe.io https://cdn.aframe.io https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 
   <!-- Moteur 3D / VR -->
   <script src="https://aframe.io/releases/1.7.0/aframe.min.js" integrity="sha384-mzEldVf82LXCZ7TOokas1koqdfQw19mpQnDHzgbu5IAPbBMSMqeIBZwCxF5KlnAq" crossorigin="anonymous"></script>
@@ -21,6 +22,7 @@
   <script src="js/mains.js"></script>
   <script src="js/vr/modele.js"></script>
   <script src="js/vr/salle-musee.js"></script>
+  <script src="js/vr/accueil-alfred.js"></script>
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -69,6 +71,8 @@
          (plans : data/vr/salleN.json, fiches : data/objets.json). Salle 02 = 15 m (salle 01) + 4 m (couloir) plus au nord ;
          vestibule de 5 m ; salles 03 et 04 côte à côte (centres à x = ∓9,65). ===== -->
     <a-entity id="salle-1" salle-musee="src: data/vr/salle1.json; hall: true"></a-entity>
+    <!-- Hall chaleureux + Alfred (js/vr/accueil-alfred.js, modèles faits dans Blender : blender/) -->
+    <a-entity id="accueil-alfred" accueil-alfred></a-entity>
     <a-entity id="salle-2" salle-musee="src: data/vr/salle2.json" position="0 0 -19"></a-entity>
     <!-- Vestibule au nord de la salle 02 : salle 03 Santé à gauche (ouest), salle 04 Espace à droite (est) -->
     <a-entity id="vestibule-2" position="0 0 -34"
