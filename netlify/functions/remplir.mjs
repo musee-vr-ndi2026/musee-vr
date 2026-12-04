@@ -7,7 +7,7 @@
  *        en-tête obligatoire : x-mot-de-passe: <la valeur de REMPLIR_MOT_DE_PASSE>
  *
  * Ce qu'elle lit (les fichiers de l'équipe, sur le site lui-même) :
- *   data/periodes.json et data/technologies.json
+ *   data/salles.json (les 5 salles thématiques) et data/objets.json (les 50 objets)
  * Donc : on modifie ces fichiers -> on met le site à jour -> on relance POST /api/remplir.
  *
  * Variables d'environnement Netlify : NVIDIA_API_KEY, DATABASE_URL, REMPLIR_MOT_DE_PASSE
@@ -28,7 +28,7 @@ const json = (donnees, statut = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8" },
   });
 
-// Lit un fichier JSON du site (ex. /data/technologies.json)
+// Lit un fichier JSON du site (ex. /data/objets.json)
 async function lireDonnees(req, chemin) {
   const r = await fetch(new URL(chemin, req.url));
   if (!r.ok) throw new Error(`Impossible de lire ${chemin} (${r.status})`);
@@ -36,100 +36,62 @@ async function lireDonnees(req, chemin) {
 }
 
 // Fabrique les « morceaux » de texte que le guide pourra retrouver.
-// Un morceau = un petit texte complet sur UN sujet (une technologie, une salle, le musée).
-function fabriquerMorceaux(periodes, technologies) {
-  const morceaux = [];
-  const salleDe = (n) => periodes.find((p) => p.numero === n);
-
-  // 1. Une fiche par technologie (oeuvre_id = son id : le guide la met en premier
-  //    quand le visiteur est devant elle dans la VR)
-  for (const t of technologies) {
-    const p = salleDe(t.salle);
-    const lignes = [
-      `${t.nom} (domaine : ${t.domaine}).`,
-      `Horizon prévu : ${t.horizon}.`,
-      p ? `Présentée dans la salle ${p.numero} du Musée 2046, consacrée aux années ${p.debut} à ${p.fin}` +
-          (p.actif && p.titre !== "À définir" ? ` : « ${p.titre} ».` : ".") : "",
-      t.accroche,
-      t.description,
-      t.plus ? `Avantages : ${t.plus}` : "",
-      t.moins ? `Limites et risques : ${t.moins}` : "",
-    ];
-    morceaux.push({
-      oeuvre_id: t.id,
-      source: "technologies.json",
-      contenu: lignes.filter(Boolean).join("\n"),
-    });
-  }
-
-  // 2. Une fiche par salle (période)
-  for (const p of periodes) {
-    const techs = technologies.filter((t) => t.salle === p.numero);
-    let texte = `Salle ${p.numero} du Musée 2046 : les années ${p.debut} à ${p.fin}.`;
-    if (p.actif && p.titre !== "À définir") texte += ` Thème : « ${p.titre} ».`;
-    if (techs.length) {
-      texte += ` On y découvre : ${techs.map((t) => `${t.nom} (vers ${t.horizon})`).join(", ")}.`;
-    } else {
-      texte += " Cette salle est encore en préparation.";
-    }
-    morceaux.push({ oeuvre_id: null, source: "periodes.json", contenu: texte });
-  }
-
-  // 3. Une présentation générale du musée
-  const actives = periodes.filter((p) => p.actif);
-  morceaux.push({
-    oeuvre_id: null,
-    source: "musee",
-    contenu:
-      `Le Musée 2046 est un musée virtuel qui présente les technologies qui pourraient ` +
-      `changer notre vie entre ${periodes[0]?.debut} et ${periodes.at(-1)?.fin}. ` +
-      `Il compte ${periodes.length} salles, une par période de quelques années ` +
-      `(${actives.length} ouverte${actives.length > 1 ? "s" : ""} pour l'instant). ` +
-      `Il se visite sur le site en 2D ou en visite 3D / VR (ordinateur, téléphone ou casque VR). ` +
-      `Il présente ${technologies.length} technologies : ${technologies.map((t) => t.nom).join(", ")}.`,
-  });
-
-  return morceaux;
-}
-
-// Catalogue des objets (data/objets.json) : { numero, salle (thème), nom, statut, description }
+// Un morceau = un petit texte complet sur UN sujet (un objet, une salle, le musée).
+// Sources : data/salles.json (les 5 salles thématiques) et data/objets.json (les 50 objets).
 const STATUTS = {
   "existant": "Cela existe déjà aujourd'hui.",
   "prototype ou en développement": "C'est un prototype, encore en développement.",
   "scénario futur": "C'est un scénario imaginé pour le futur : cela n'existe pas encore.",
 };
-// « Réacteur à fusion compact » -> « reacteur-a-fusion-compact » (identifiant pour oeuvre_id)
-const identifiant = (nom) => nom.replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+// « Cœur imprimé en 3D » -> « coeur-imprime-en-3d » (identifiant pour oeuvre_id)
+const identifiant = (nom) => nom.replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD")
+  .replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
 
-function morceauxObjets(objets) {
-  const morceaux = objets.map((o) => ({
-    oeuvre_id: identifiant(o.nom),
-    source: "objets.json",
-    contenu: [
-      `${o.nom} (salle « ${o.salle} » du Musée 2046, objet n°${o.numero}).`,
-      STATUTS[o.statut] || `Statut : ${o.statut}.`,
-      o.description,
-    ].join("\n"),
-  }));
-  // Une fiche par salle thématique : la liste de ses objets
-  const salles = [...new Set(objets.map((o) => o.salle))];
-  for (const s of salles) {
-    const liste = objets.filter((o) => o.salle === s).map((o) => o.nom);
+function fabriquerMorceaux(salles, objets) {
+  const morceaux = [];
+  const salleDe = (theme) => salles.find((s) => s.theme === theme);
+  const presentation = (s) => `la salle ${s.numero} « ${s.theme} » (années ${s.debut} à ${s.fin})`;
+
+  // 1. Une fiche par objet (oeuvre_id = son identifiant : le guide la met en premier
+  //    quand le visiteur la regarde)
+  for (const o of objets) {
+    const s = salleDe(o.salle);
     morceaux.push({
-      oeuvre_id: null,
+      oeuvre_id: identifiant(o.nom),
       source: "objets.json",
-      contenu: `Salle « ${s} » du Musée 2046 : ${liste.length} objets exposés : ${liste.join(", ")}.`,
+      contenu: [
+        `${o.nom} : objet exposé dans ${s ? presentation(s) : `la salle « ${o.salle} »`} du Musée 2046.`,
+        STATUTS[o.statut] || `Statut : ${o.statut}.`,
+        o.description,
+      ].join("\n"),
     });
   }
-  // Vue d'ensemble des salles thématiques
+
+  // 2. Une fiche par salle : thème, années, phrase d'intro et liste des objets
+  for (const s of salles) {
+    const liste = objets.filter((o) => o.salle === s.theme).map((o) => o.nom);
+    morceaux.push({
+      oeuvre_id: null,
+      source: "salles.json",
+      contenu: `Salle ${s.numero} du Musée 2046 : « ${s.theme} », années ${s.debut} à ${s.fin}. ` +
+        `${s.intro} On y trouve ${liste.length} objets : ${liste.join(", ")}.`,
+    });
+  }
+
+  // 3. Une présentation générale du musée
   morceaux.push({
     oeuvre_id: null,
-    source: "objets.json",
-    contenu: `Le Musée 2046 expose ${objets.length} objets répartis en ${salles.length} salles thématiques : ` +
-      `${salles.join(", ")}. Chaque objet est soit déjà existant, soit un prototype en développement, ` +
-      `soit un scénario imaginé pour le futur.`,
+    source: "musee",
+    contenu:
+      `Le Musée 2046 est un musée virtuel qui présente ${objets.length} objets et technologies ` +
+      `qui pourraient changer notre vie entre ${salles[0]?.debut} et ${salles.at(-1)?.fin}. ` +
+      `Il compte ${salles.length} salles thématiques, une par période : ` +
+      `${salles.map((s) => `${s.theme} (${s.debut}-${s.fin})`).join(", ")}. ` +
+      `Chaque objet est soit déjà existant, soit un prototype en développement, soit un scénario ` +
+      `imaginé pour le futur. Il se visite sur le site en 2D ou en visite 3D / VR.`,
   });
+
   return morceaux;
 }
 
@@ -163,12 +125,11 @@ async function vecteurs(textes) {
 
 export default async (req) => {
   try {
-    const [periodes, technologies, objets] = await Promise.all([
-      lireDonnees(req, "/data/periodes.json"),
-      lireDonnees(req, "/data/technologies.json"),
+    const [salles, objets] = await Promise.all([
+      lireDonnees(req, "/data/salles.json"),
       lireDonnees(req, "/data/objets.json"),
     ]);
-    const morceaux = [...fabriquerMorceaux(periodes, technologies), ...morceauxObjets(objets)];
+    const morceaux = fabriquerMorceaux(salles, objets);
 
     // GET = aperçu, sans rien modifier
     if (req.method === "GET") {
