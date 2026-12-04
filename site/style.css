@@ -167,12 +167,12 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Pied de page ---------- */
 .pied { padding: 56px var(--marge) 32px; background: var(--papier); border-top: 1px solid var(--ligne); }
-.pied-haut { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.pied-haut { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
 .pied nav { display: flex; gap: 28px; flex-wrap: wrap; }
 .pied nav a { font-size: 14px; color: var(--gris); transition: color 0.2s; }
 .pied nav a:hover { color: var(--encre); }
 .pied { overflow: hidden; }
-.pied-marque { margin: 40px 0 0; font: 400 17vw/0.8 var(--serif); letter-spacing: -0.04em; white-space: nowrap; color: var(--marque); }
+.pied-marque { margin: 40px 0 0; font: 400 17vw/0.8 var(--serif); letter-spacing: -0.04em; white-space: nowrap; color: var(--marque); pointer-events: none; }
 .pied-bas { margin: 24px 0 0; font-size: 13px; color: var(--gris); }
 
 /* ---------- Fiche ---------- */
