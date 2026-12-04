@@ -11,6 +11,10 @@ const CAPTURE = new URLSearchParams(location.search).has('capture');
 if (CAPTURE) document.documentElement.classList.add('capture');
 const ANIME = !CAPTURE && window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Sources d'une fiche : seulement des liens https (jamais javascript:, data:…)
+const sourcesSures = (sources) => (Array.isArray(sources) ? sources : [])
+  .filter((s) => s && typeof s.url === 'string' && /^https:\/\//i.test(s.url));
+
 const echapper = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -165,7 +169,7 @@ function animer() {
 
   // Manifeste : chaque mot s'allume au fil du défilement
   const p = document.querySelector('.revele');
-  p.innerHTML = p.textContent.trim().split(/\s+/).map((m) => `<span class="mot">${m}</span>`).join(' ');
+  p.innerHTML = p.textContent.trim().split(/\s+/).map((m) => `<span class="mot">${echapper(m)}</span>`).join(' ');
   gsap.to('.revele .mot', {
     opacity: 1, stagger: 0.1, ease: 'none',
     scrollTrigger: { trigger: '.manifeste', start: 'top 70%', end: 'bottom 60%', scrub: 1 }
@@ -237,7 +241,7 @@ function ouvrirFiche(t, periodes) {
       <div class="plus"><strong>Ce que ça apporte</strong>${echapper(t.plus)}</div>
       <div class="moins"><strong>Ce que ça pose comme problèmes</strong>${echapper(t.moins)}</div>
     </div>
-    ${t.sources && t.sources.length ? `<p>Sources : ${t.sources.map((s) => `<a href="${echapper(s.url)}" target="_blank" rel="noopener">${echapper(s.titre)}</a>`).join(', ')}</p>` : ''}
+    ${sourcesSures(t.sources).length ? `<p>Sources : ${sourcesSures(t.sources).map((s) => `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre)}</a>`).join(', ')}</p>` : ''}
     ${t.provisoire ? '<p class="provisoire">Texte provisoire, sources à ajouter.</p>' : ''}
     ${p && p.actif ? '<a class="pilule pilule-pleine" href="vr.html?pos=0,-1">La voir en VR ↗</a>' : ''}
   </div>`;
