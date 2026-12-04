@@ -1,35 +1,44 @@
 /*
  * Musée 2046 — site 2D (page d'accueil). La visite VR est dans vr.html.
- * Données : data/periodes.json et data/technologies.json (les mêmes que la visite VR).
+ * Données : data/salles.json (les 5 salles : thème, années, image) et data/objets.json (les 50 objets de l'équipe).
  * Animations : GSAP + ScrollTrigger + Lenis. Sans ces bibliothèques (ou avec « réduire les animations »),
  * le site reste entièrement lisible, simplement sans effets.
  */
-const DEBUT = 2026;
-const FIN = 2046;
 // ?capture : page statique et hauteurs fixes, pour faire des captures d'écran de toute la page
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 if (CAPTURE) document.documentElement.classList.add('capture');
 const ANIME = !CAPTURE && window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Sources d'une fiche : seulement des liens https (jamais javascript:, data:…)
-const sourcesSures = (sources) => (Array.isArray(sources) ? sources : [])
-  .filter((s) => s && typeof s.url === 'string' && /^https:\/\//i.test(s.url));
-
 const echapper = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Statut de chaque objet (catalogue de l'équipe), affiché dans sa fiche
+const STATUTS = {
+  'existant': { court: 'Existe déjà', texte: 'Cet objet existe déjà aujourd\'hui.' },
+  'prototype ou en développement': { court: 'En développement', texte: 'C\'est un prototype, encore en développement.' },
+  'scénario futur': { court: 'Scénario futur', texte: 'C\'est un scénario imaginé pour le futur : il n\'existe pas encore.' }
+};
+const statutDe = (o) => STATUTS[o.statut] || STATUTS['prototype ou en développement'];
+const DEBUT = 2026;
+const FIN = 2046;
+
+// « Réacteur à fusion compact » -> « reacteur-a-fusion-compact » (même identifiant que le guide IA)
+const identifiant = (nom) => nom.replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 64);
 
 let lenis = null;
 
 Promise.all([
-  fetch('data/periodes.json').then((r) => r.json()),
-  fetch('data/technologies.json').then((r) => r.json())
-]).then(([periodes, techs]) => {
-  construireCarrousel(periodes);
-  construireVague(periodes, techs);
-  construireEtapes(periodes, techs);
+  fetch('data/salles.json').then((r) => r.json()),
+  fetch('data/objets.json').then((r) => r.json())
+]).then(([salles, objetsBruts]) => {
+  const objets = objetsBruts.map((o) => ({ ...o, id: identifiant(o.nom) }));
+  construireCarrousel(salles, objets);
+  construireVague(salles, objets);
+  construireEtapes(salles, objets);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-fiche]');
-    if (b) ouvrirFiche(techs.find((t) => t.id === b.dataset.fiche), periodes);
+    if (b) ouvrirFiche(objets.find((o) => o.id === b.dataset.fiche), salles);
   });
   if (ANIME) animer();
   else {
@@ -49,28 +58,29 @@ Promise.all([
 }).catch((e) => console.error('[musée] Données introuvables (lancer un serveur local) :', e));
 
 // ================= Construction =================
+// Une seule chronologie pour tout le site : chaque salle couvre une période (data/salles.json),
+// dans l'ordre du temps. Le carrousel, la frise et le fil du temps suivent les mêmes années.
 
-// Carrousel d'ouverture : une diapositive par salle, avec une grande image.
-// Image : champ "image" dans data/periodes.json (sinon un cadre « image à mettre »).
-function construireCarrousel(periodes) {
+// Carrousel d'ouverture : une diapositive par salle, avec sa grande image et ses années.
+function construireCarrousel(salles, objets) {
   const diapos = document.getElementById('diapos');
-  const total = String(periodes.length).padStart(2, '0');
+  const total = String(salles.length).padStart(2, '0');
   document.getElementById('total').textContent = total;
-  diapos.innerHTML = periodes.map((p) => `
-    <article class="diapo" aria-label="Salle ${p.numero} : ${p.debut} à ${p.fin}">
-      ${p.image
-        ? `<div class="diapo-image" style="background-image:url('${echapper(p.image)}')"></div>`
-        : `<div class="diapo-image vide"><span>Image à mettre · salle ${p.debut}–${p.fin}</span></div>`}
-            <div class="diapo-texte">
-        <span class="numero">Salle ${String(p.numero).padStart(2, '0')} / ${total}</span>
-        <h1><span>${p.debut}</span> <span class="tiret">—</span> <span>${p.fin}</span></h1>
-        <p class="titre">${p.actif ? echapper(p.titre) : 'Salle en préparation'}</p>
+  diapos.innerHTML = salles.map((s) => `
+    <article class="diapo" aria-label="Salle ${s.numero} : ${echapper(s.theme)}, ${s.debut} à ${s.fin}">
+      ${s.image
+        ? `<div class="diapo-image" role="img" aria-label="Salle ${s.numero}, ${echapper(s.theme)}" style="background-image:url('${echapper(s.image)}')"></div>`
+        : `<div class="diapo-image vide"><span>Image à mettre · salle ${s.numero}</span></div>`}
+      <div class="diapo-texte">
+        <span class="numero">Salle ${String(s.numero).padStart(2, '0')} / ${total}</span>
+        <h1><span>${s.debut}</span> <span class="tiret">—</span> <span>${s.fin}</span></h1>
+        <p class="titre">${echapper(s.intro)}</p>
       </div>
     </article>`).join('');
 
   let actuelle = -1;
   const aller = (i) => {
-    const n = (i + periodes.length) % periodes.length;
+    const n = (i + salles.length) % salles.length;
     if (n === actuelle) return;
     actuelle = n;
     [...diapos.children].forEach((d, j) => d.classList.toggle('active', j === n));
@@ -86,52 +96,56 @@ function construireCarrousel(periodes) {
     if (e.key === 'ArrowLeft') aller(actuelle - 1);
     if (e.key === 'ArrowRight') aller(actuelle + 1);
   });
+  // « Voir les technologies » : descend jusqu'à l'étape de la salle affichée
+  document.getElementById('voir-objets').addEventListener('click', (e) => {
+    const cible = document.getElementById(`etape-${salles[actuelle].numero}`);
+    if (!cible) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(cible, { offset: -120 });
+    else window.scrollTo({ top: cible.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+  });
   aller(0);
 }
 
-function construireVague(periodes, techs) {
+// Frise : les années 2026 → 2046, découpées en salles ; un point par objet, dans la période de sa salle
+function construireVague(salles, objets) {
   const L = 1000, H = 170, m = 20;
   const x = (a) => m + ((a - DEBUT) / (FIN - DEBUT)) * (L - 2 * m);
   const y = (xx) => 90 + 24 * Math.sin(xx / 70) + 9 * Math.sin(xx / 23);
   let d = '';
   for (let xx = 0; xx <= L; xx += 4) d += `${xx ? 'L' : 'M'}${xx},${y(xx).toFixed(1)}`;
 
-  const zones = periodes.map((p) => `<line x1="${x(p.debut)}" x2="${x(p.debut)}" y1="18" y2="150" stroke="rgba(255,255,255,.12)"/>
-    <text class="zone-texte" x="${x(p.debut) + 6}" y="28">${p.debut}–${p.fin}</text>`).join('');
+  let zones = '', points = '';
+  salles.forEach((s, i) => {
+    const x0 = x(s.debut);
+    const x1 = i < salles.length - 1 ? x(salles[i + 1].debut) : x(FIN);
+    zones += `<line x1="${x0}" x2="${x0}" y1="18" y2="150"/>
+      <text class="zone-texte" x="${x0 + 6}" y="28">${echapper(s.theme.toUpperCase())}</text>`;
+    const liste = objets.filter((o) => o.salle === s.theme);
+    liste.forEach((o, j) => {
+      const px = x0 + 10 + (j + 0.5) * ((x1 - x0 - 20) / liste.length);
+      points += `<circle class="point" data-fiche="${echapper(o.id)}" cx="${px.toFixed(1)}" cy="${y(px).toFixed(1)}" r="5"><title>${echapper(o.nom)} · ${echapper(s.theme)}</title></circle>`;
+    });
+  });
   const annees = [];
   for (let a = DEBUT; a <= FIN; a += 2) annees.push(`<text class="annee" x="${x(a)}" y="168">${a}</text>`);
-  const parAnnee = {};
-  const points = techs.map((t) => {
-    const n = (parAnnee[t.horizon] = (parAnnee[t.horizon] || 0) + 1) - 1;
-    const px = x(t.horizon) + n * 15 - 7;
-    return `<circle class="point" data-fiche="${echapper(t.id)}" cx="${px}" cy="${y(px)}" r="7"><title>${echapper(t.nom)} · ${t.horizon}</title></circle>`;
-  }).join('');
-  const futurs = periodes.filter((p) => !p.actif).map((p) => {
-    const px = x((p.debut + p.fin + 1) / 2);
-    return `<circle class="point futur" cx="${px}" cy="${y(px)}" r="7"><title>${p.debut}–${p.fin} : salle en préparation</title></circle>`;
-  }).join('');
-
-  document.getElementById('vague').innerHTML = `<svg viewBox="0 0 ${L} ${H + 6}" role="img" aria-label="Frise des technologies de 2026 à 2046">
-    ${zones}<path class="courbe" id="courbe" d="${d}"/>${annees.join('')}${futurs}${points}</svg>`;
+  document.getElementById('vague').innerHTML = `<svg viewBox="0 0 ${L} ${H + 6}" role="img" aria-label="Frise des salles et de leurs objets, de 2026 à 2046">
+    ${zones}<path class="courbe" id="courbe" d="${d}"/>${annees.join('')}${points}</svg>`;
 }
 
-function construireEtapes(periodes, techs) {
-  const etapes = [...techs].sort((a, b) => a.horizon - b.horizon).map((t) => ({ annee: t.horizon, t }));
-  periodes.filter((p) => !p.actif).forEach((p) => etapes.push({ annee: p.debut, p }));
-  etapes.sort((a, b) => a.annee - b.annee);
-
-  document.getElementById('etapes').innerHTML = etapes.map((e) => e.t
-    ? `<li class="etape" data-annee="${e.annee}">
-        <div class="meta">${e.annee} · ${echapper(e.t.domaine)}</div>
-        <h3>${echapper(e.t.nom)}</h3>
-        <p>${echapper(e.t.accroche)}</p>
-        <button class="pilule" data-fiche="${echapper(e.t.id)}">Lire la fiche</button>
-      </li>`
-    : `<li class="etape futur" data-annee="${e.annee}">
-        <div class="meta">${e.p.debut} → ${e.p.fin}</div>
-        <h3>Salle en préparation</h3>
-        <p>Les technologies de cette période arrivent bientôt.</p>
-      </li>`).join('');
+// Fil du temps : une étape par salle, dans l'ordre des années, avec ses objets en étiquettes compactes
+function construireEtapes(salles, objets) {
+  document.getElementById('etapes').innerHTML = salles.map((s) => {
+    const liste = objets.filter((o) => o.salle === s.theme);
+    return `<li class="etape" id="etape-${s.numero}" data-annee="${s.debut}">
+      <div class="meta">${s.debut} — ${s.fin} · Salle ${String(s.numero).padStart(2, '0')}</div>
+      <h3>${echapper(s.theme)}</h3>
+      <p>${echapper(s.intro)}</p>
+      <ul class="etiquettes">${liste.map((o) => `
+        <li><button type="button" data-fiche="${echapper(o.id)}" title="${echapper(statutDe(o).court)}">${echapper(o.nom)}</button></li>`).join('')}
+      </ul>
+    </li>`;
+  }).join('');
 }
 
 // ================= Animations =================
@@ -229,21 +243,16 @@ function animer() {
 
 // ================= Fiche et donation =================
 
-function ouvrirFiche(t, periodes) {
-  if (!t) return;
-  const p = periodes.find((q) => q.numero === t.salle);
+function ouvrirFiche(o, salles) {
+  if (!o) return;
+  const statut = statutDe(o);
+  const salle = salles.find((s) => s.theme === o.salle);
   document.getElementById('fiche-contenu').innerHTML = `<div class="fiche-contenu">
-    <div class="meta">Horizon ${echapper(t.horizon)} · ${echapper(t.domaine)}</div>
-    <h3>${echapper(t.nom)}</h3>
-    <p class="accroche">${echapper(t.accroche)}</p>
-    <p>${echapper(t.description)}</p>
-    <div class="enjeux">
-      <div class="plus"><strong>Ce que ça apporte</strong>${echapper(t.plus)}</div>
-      <div class="moins"><strong>Ce que ça pose comme problèmes</strong>${echapper(t.moins)}</div>
-    </div>
-    ${sourcesSures(t.sources).length ? `<p>Sources : ${sourcesSures(t.sources).map((s) => `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre)}</a>`).join(', ')}</p>` : ''}
-    ${t.provisoire ? '<p class="provisoire">Texte provisoire, sources à ajouter.</p>' : ''}
-    ${p && p.actif ? '<a class="pilule pilule-pleine" href="vr.html?pos=0,-1">La voir en VR ↗</a>' : ''}
+    <div class="meta">${salle ? `Salle ${String(salle.numero).padStart(2, '0')} · ${salle.debut} — ${salle.fin} · ` : ''}${echapper(o.salle)}</div>
+    <h3>${echapper(o.nom)}</h3>
+    <p class="accroche">${echapper(o.description)}</p>
+    <div class="enjeux"><div><strong>${echapper(statut.court)}</strong>${echapper(statut.texte)}</div></div>
+    <a class="pilule pilule-pleine" href="vr.html">Visite 3D / VR ↗</a>
   </div>`;
   const d = document.getElementById('fiche');
   d.showModal();

@@ -1,0 +1,12 @@
+[
+  { "numero": 1, "theme": "Énergie", "debut": 2026, "fin": 2029, "image": "assets/images/salle-2026.jpg",
+    "intro": "Produire, stocker et transporter l'énergie autrement." },
+  { "numero": 2, "theme": "Informatique et IA", "debut": 2030, "fin": 2033, "image": "assets/images/salle-2030.jpg",
+    "intro": "Calculer, voir et toucher le numérique autrement." },
+  { "numero": 3, "theme": "Santé", "debut": 2034, "fin": 2037, "image": "assets/images/salle-2034.jpg",
+    "intro": "Réparer, surveiller et soigner le corps autrement." },
+  { "numero": 4, "theme": "Espace", "debut": 2038, "fin": 2041, "image": "assets/images/salle-2038.jpg",
+    "intro": "Aller plus loin, et apprendre à y vivre." },
+  { "numero": 5, "theme": "Transport et environnement", "debut": 2042, "fin": 2046, "image": "assets/images/salle-2042.jpg",
+    "intro": "Se déplacer, se nourrir et préserver la planète." }
+]

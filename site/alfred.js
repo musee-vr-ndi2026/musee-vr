@@ -35,7 +35,7 @@
     fenetre.hidden = false;
     requestAnimationFrame(() => fenetre.classList.add('ouvert'));
     bouton.setAttribute('ouvert', '');
-    if (!historique.length) dire('alfred', 'Bonjour, et bienvenue au Musée 2046. Je suis Alfred, votre majordome pour la visite. Une technologie, une année entre 2026 et 2046, la réalité virtuelle : que puis-je faire pour vous ?');
+    if (!historique.length) dire('alfred', 'Bonjour, et bienvenue au Musée 2046. Je suis Alfred, votre majordome pour la visite. Une salle, un objet, la visite en réalité virtuelle : que puis-je faire pour vous ?');
     setTimeout(() => champ.focus(), 150);
   }
 

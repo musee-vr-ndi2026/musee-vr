@@ -188,6 +188,16 @@ dialog::backdrop { background: var(--voile); }
 .fiche .enjeux strong { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; color: var(--encre); }
 .fiche .provisoire { font-size: 13px; color: var(--gris); }
 
+/* ---------- Objets d'une salle (fil du temps) : étiquettes compactes ---------- */
+.etape .etiquettes { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; }
+.etape .etiquettes button {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ligne); background: var(--papier);
+  color: var(--encre); font: 14px var(--sans); cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.etape .etiquettes button:hover { border-color: var(--encre); }
+.etape .etiquettes button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.fiche .enjeux { grid-template-columns: 1fr; }
+
 /* ---------- Alfred : bulle fixe et fenêtre de discussion ---------- */
 alfred-bouton { --alfred-taille: 90px; --alfred-marge: 24px; }
 /* Laisse la place à la bulle d'Alfred pour le bouton « Entrer en réalité virtuelle » */
