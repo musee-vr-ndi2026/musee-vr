@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Musée 2046 — Visite en réalité virtuelle</title>
 
+  <!-- Sécurité : scripts limités à nos fichiers + aux CDN du moteur 3D (A-Frame, jsDelivr).
+       style/img/media élargis car A-Frame injecte du style en ligne et des textures data:/blob:.
+       À tester dans le casque avant l'événement : si un modèle de main ne se charge pas, ajouter
+       son origine à img-src / connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://aframe.io https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.aframe.io; media-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://aframe.io https://cdn.aframe.io https://cdn.jsdelivr.net data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+
   <!-- Moteur 3D / VR -->
   <script src="https://aframe.io/releases/1.7.0/aframe.min.js" integrity="sha384-mzEldVf82LXCZ7TOokas1koqdfQw19mpQnDHzgbu5IAPbBMSMqeIBZwCxF5KlnAq" crossorigin="anonymous"></script>
   <!-- Téléportation + rotation par crans en VR -->
@@ -75,19 +81,6 @@
     <a-entity id="salle-5" salle-musee="src: data/vr/salle5.json" position="0 0 -59"></a-entity>
   </a-scene>
 
-  <script>
-    // Cache l'aide pendant la VR
-    const scene = document.querySelector('a-scene');
-    scene.addEventListener('enter-vr', () => document.body.classList.add('en-vr'));
-    scene.addEventListener('exit-vr', () => document.body.classList.remove('en-vr'));
-
-    // Pour tester vite un endroit précis : index.html?pos=0,-3&rot=180 (x,z en mètres, rotation en degrés)
-    const params = new URLSearchParams(location.search);
-    if (params.has('pos')) {
-      const [x, z] = params.get('pos').split(',').map(Number);
-      document.querySelector('#rig').setAttribute('position', `${x || 0} 0 ${z || 0}`);
-    }
-    if (params.has('rot')) document.querySelector('#rig').setAttribute('rotation', `0 ${Number(params.get('rot')) || 0} 0`);
-  </script>
+  <script src="js/vr/demarrage.js"></script>
 </body>
 </html>

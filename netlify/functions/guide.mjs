@@ -134,8 +134,8 @@ export default async (req) => {
       `SELECT oeuvre_id, source, contenu, 1 - (embedding <=> $1::vector) AS score
          FROM documents
         ORDER BY COALESCE(oeuvre_id = $2::text, false) DESC, embedding <=> $1::vector
-        LIMIT ${NB_MORCEAUX}`,
-      [vecteur, oeuvreId]
+        LIMIT $3`,
+      [vecteur, oeuvreId, NB_MORCEAUX]
     );
     const morceaux = lignes.map((l) => ({ ...l, score: Math.round(Number(l.score) * 1000) / 1000 }));
 
