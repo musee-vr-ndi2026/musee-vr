@@ -149,7 +149,7 @@
 
       // Motif mural de la salle (Énergie : ondes, Informatique et IA : circuits), sur la moitié droite du mur nord
       // (à droite de la porte s'il y en a une) et sur le mur est
-      const MOTIFS = { ondes: Texte.ondes, circuits: Texte.circuits, battements: Texte.battements };
+      const MOTIFS = { ondes: Texte.ondes, circuits: Texte.circuits, battements: Texte.battements, orbites: Texte.orbites };
       if (MOTIFS[s.motif]) {
         const textureMotif = MOTIFS[s.motif](2048, 512);
         const motif = (pos, rot, largeur) => {
@@ -245,7 +245,7 @@
       let hauteurPose = 0;
 
       if (o.support === 'socle') {
-        const h = 0.85;
+        const h = o.hauteurSocle || 0.85;          // socle bas possible (ex. rover, télescope)
         creer(groupe, 'a-cylinder', { radius: o.rayon, height: h, position: `0 ${h / 2} 0`, 'segments-radial': 40,
           material: `color: ${COULEURS.socle}; roughness: 0.8` });
         creer(groupe, 'a-cylinder', { radius: o.rayon + 0.03, height: 0.06, position: `0 ${h + 0.03} 0`, 'segments-radial': 40,

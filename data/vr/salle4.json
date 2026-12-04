@@ -1,0 +1,152 @@
+{
+  "numero": 4,
+  "theme": "Espace",
+  "debut": 2038,
+  "fin": 2041,
+  "largeur": 18,
+  "profondeur": 15,
+  "hauteur": 5,
+  "motif": "orbites",
+  "porteNord": "voile",
+  "voile": "Salle 05 · Transport et environnement : la suite de la visite est en préparation.",
+  "note": "Coordonnées en mètres, relevées sur plan_2d_salle04_espace_final.png à 85 px = 1 m (même échelle et orientation que les autres salles). x : vers l'est, z : vers le sud (côté entrée, depuis le vestibule). Centre = 0,0. Pas d'allée d'entrée sur ce plan. Rover (32) et télescope (35) sur socles bas, comme sur l'image de la salle.",
+  "objets": [
+    {
+      "numero": 31,
+      "modele": "assets/models/salle4/31-base-lunaire.glb",
+      "x": 2.75,
+      "z": -3.24,
+      "support": "socle",
+      "rayon": 0.5,
+      "hauteurSocle": 0.6,
+      "taille": 0.55,
+      "saisissable": true
+    },
+    {
+      "numero": 32,
+      "modele": "assets/models/salle4/32-rover-lunaire.glb",
+      "x": -4.56,
+      "z": 4.55,
+      "support": "socle",
+      "rayon": 0.8,
+      "hauteurSocle": 0.45,
+      "taille": 0.95,
+      "saisissable": true
+    },
+    {
+      "numero": 33,
+      "modele": "assets/models/salle4/33-fusee-reutilisable.glb",
+      "x": 0.0,
+      "z": -0.98,
+      "support": "podium",
+      "rayon": 1.45,
+      "taille": 3.2,
+      "zone": {
+        "x": 0,
+        "z": 2.6
+      }
+    },
+    {
+      "numero": 34,
+      "modele": "assets/models/salle4/34-combinaison-spatiale.glb",
+      "x": -5.85,
+      "z": -2.27,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 1.3,
+      "rotation": 90
+    },
+    {
+      "numero": 35,
+      "modele": "assets/models/salle4/35-telescope-segmente.glb",
+      "x": 4.21,
+      "z": 4.55,
+      "support": "socle",
+      "rayon": 0.8,
+      "hauteurSocle": 0.45,
+      "taille": 1.1,
+      "saisissable": true
+    },
+    {
+      "numero": 36,
+      "modele": "assets/models/salle4/36-ascenseur-spatial.glb",
+      "x": -4.23,
+      "z": -4.54,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 1.6
+    },
+    {
+      "numero": 37,
+      "modele": "assets/models/salle4/37-serre-spatiale.glb",
+      "x": 6.65,
+      "z": -1.62,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 0.8,
+      "saisissable": true
+    },
+    {
+      "numero": 38,
+      "modele": "assets/models/salle4/38-vaisseau-mars.glb",
+      "x": -6.49,
+      "z": 0.66,
+      "support": "estrade",
+      "largeurSupport": 2.76,
+      "profondeurSupport": 1.75,
+      "taille": 2.4,
+      "zone": {
+        "x": -4.1,
+        "z": 0.66
+      },
+      "rotation": 90
+    },
+    {
+      "numero": 39,
+      "modele": "assets/models/salle4/39-imprimante-regolithe.glb",
+      "x": 6.97,
+      "z": 1.31,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.7,
+      "saisissable": true
+    },
+    {
+      "numero": 40,
+      "modele": "assets/models/salle4/40-sonde-voile-solaire.glb",
+      "x": 3.4,
+      "z": -5.35,
+      "support": "socle",
+      "rayon": 0.55,
+      "taille": 0.8,
+      "saisissable": true
+    }
+  ],
+  "plantes": [
+    {
+      "x": -2.55,
+      "z": -6.16,
+      "taille": 1.1
+    },
+    {
+      "x": -1.63,
+      "z": -5.84,
+      "taille": 0.8
+    },
+    {
+      "x": -8.12,
+      "z": 2.76,
+      "taille": 1.1
+    },
+    {
+      "x": 8.17,
+      "z": 3.58,
+      "taille": 1.0
+    },
+    {
+      "x": -8.2,
+      "z": -6.6,
+      "taille": 0.9
+    }
+  ]
+}

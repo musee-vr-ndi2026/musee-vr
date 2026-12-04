@@ -297,5 +297,29 @@ window.Texte = (function () {
     return c;
   }
 
-  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits, battements };
+  // Motif mural : orbites (salle Espace) — ellipses concentriques fines autour de deux « astres », quelques petites
+  // planètes posées sur les trajectoires, comme sur l'image de la salle.
+  function orbites(l, h) {
+    const c = canvas(l || 2048, h || 512);
+    const ctx = c.getContext('2d');
+    ctx.strokeStyle = 'rgba(80, 80, 90, 0.5)';
+    ctx.fillStyle = 'rgba(80, 80, 90, 0.6)';
+    ctx.lineWidth = 2;
+    [[c.width * 0.3, c.height * 0.55, 0.15], [c.width * 0.74, c.height * 0.5, -0.25]].forEach(([cx, cy, inclinaison]) => {
+      for (let k = 1; k <= 5; k++) {
+        const rx = 60 + k * 68, ry = 28 + k * 40;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, inclinaison * k * 0.5, 0, Math.PI * 2); ctx.stroke();
+        const a = k * 1.3;                                       // une petite planète sur certaines orbites
+        if (k % 2) {
+          const px = cx + rx * Math.cos(a) * Math.cos(inclinaison * k * 0.5) - ry * Math.sin(a) * Math.sin(inclinaison * k * 0.5);
+          const py = cy + rx * Math.cos(a) * Math.sin(inclinaison * k * 0.5) + ry * Math.sin(a) * Math.cos(inclinaison * k * 0.5);
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
+    });
+    return c;
+  }
+
+  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits, battements, orbites };
 })();
