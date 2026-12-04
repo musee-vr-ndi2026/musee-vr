@@ -130,5 +130,112 @@ window.Texte = (function () {
     return c;
   }
 
-  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee };
+
+  // ---------- Gabarits clairs (DA du musée : blanc cassé, texte noir, serif) ----------
+  const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
+  const SANS = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+  const STATUTS = {
+    'existant': 'Existe déjà',
+    'prototype ou en développement': 'En développement',
+    'scénario futur': 'Scénario futur'
+  };
+
+  // Fiche d'un objet : numéro, nom, salle, description, statut
+  function fiche(o, salle) {
+    const c = canvas(1024, 640);
+    const ctx = c.getContext('2d');
+    fond(ctx, c, 'rgba(250, 249, 246, 0.97)', 28);
+    ctx.strokeStyle = '#d8d5cf'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(1.5, 1.5, c.width - 3, c.height - 3, 27); ctx.stroke();
+
+    ctx.fillStyle = '#6b6b6b';
+    ctx.font = `500 30px ${SANS}`;
+    const meta = [`N° ${o.numero}`, salle ? `SALLE ${String(salle.numero).padStart(2, '0')} · ${salle.theme.toUpperCase()}` : '',
+      salle ? `${salle.debut} — ${salle.fin}` : ''].filter(Boolean).join('   ·   ');
+    ctx.fillText(meta, 60, 84);
+
+    ctx.fillStyle = '#141414';
+    ctx.font = `400 70px ${SERIF}`;
+    let y = ecrire(ctx, o.nom, 60, 170, 904, 76) + 16;
+
+    ctx.fillStyle = '#3d3d3d';
+    ctx.font = `40px ${SANS}`;
+    y = ecrire(ctx, o.description, 60, y, 904, 52) + 28;
+
+    const statut = STATUTS[o.statut] || o.statut || '';
+    if (statut) {
+      ctx.font = `600 28px ${SANS}`;
+      const l = ctx.measureText(statut.toUpperCase()).width + 44;
+      ctx.fillStyle = '#141414';
+      ctx.beginPath(); ctx.roundRect(60, Math.min(y, 560), l, 54, 27); ctx.fill();
+      ctx.fillStyle = '#f6f5f2';
+      ctx.fillText(statut.toUpperCase(), 82, Math.min(y, 560) + 37);
+    }
+    return c;
+  }
+
+  // Petit cartel du pupitre : numéro + nom
+  function cartelClair(o) {
+    const c = canvas(768, 288);
+    const ctx = c.getContext('2d');
+    fond(ctx, c, 'rgba(250, 249, 246, 0.98)', 18);
+    ctx.fillStyle = '#6b6b6b';
+    ctx.font = `500 34px ${SANS}`;
+    ctx.fillText(`N° ${o.numero}`, 40, 66);
+    ctx.fillStyle = '#141414';
+    ctx.font = `400 52px ${SERIF}`;
+    ecrire(ctx, o.nom, 40, 140, 690, 58);
+    return c;
+  }
+
+  // Panneau d'accueil clair : titre serif + lignes
+  function blocClair(titre, lignes, l, h) {
+    const c = canvas(l || 1024, h || 576);
+    const ctx = c.getContext('2d');
+    fond(ctx, c, 'rgba(250, 249, 246, 0.97)', 28);
+    ctx.fillStyle = '#141414';
+    ctx.font = `400 64px ${SERIF}`;
+    let y = ecrire(ctx, titre, 60, 118, c.width - 120, 70) + 22;
+    ctx.font = `32px ${SANS}`;
+    lignes.forEach((ligne) => {
+      ctx.fillStyle = ligne.startsWith('•') ? '#5f5f5f' : '#3d3d3d';
+      y = ecrire(ctx, ligne, 60, y, c.width - 120, 44) + 8;
+    });
+    return c;
+  }
+
+  // Grande inscription de salle (au-dessus d'une porte)
+  function inscription(haut, bas) {
+    const c = canvas(1024, 256);
+    const ctx = c.getContext('2d');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5f5f5f';
+    ctx.font = `500 44px ${SANS}`;
+    ctx.fillText(haut, 512, 70);
+    ctx.fillStyle = '#141414';
+    ctx.font = `600 110px ${SERIF}`;
+    ctx.fillText(bas, 512, 200);
+    return c;
+  }
+
+  // Motif mural : lignes ondulées fines (salle Énergie)
+  function ondes(l, h) {
+    const c = canvas(l || 2048, h || 512);
+    const ctx = c.getContext('2d');
+    ctx.strokeStyle = 'rgba(90, 90, 90, 0.55)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 14; k++) {
+      ctx.beginPath();
+      for (let x = 0; x <= c.width; x += 8) {
+        const t = x / c.width;
+        const amp = (0.18 + 0.32 * Math.sin(Math.PI * t)) * c.height * (0.35 + 0.65 * Math.abs(Math.sin(k * 0.7 + 1)));
+        const yy = c.height / 2 + amp * Math.sin(t * Math.PI * 6 + k * 0.35) * 0.9;
+        if (x) ctx.lineTo(x, yy); else ctx.moveTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    return c;
+  }
+
+  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes };
 })();

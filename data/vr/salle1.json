@@ -1,0 +1,157 @@
+{
+  "numero": 1,
+  "theme": "Énergie",
+  "debut": 2026,
+  "fin": 2029,
+  "largeur": 18,
+  "profondeur": 15,
+  "hauteur": 5,
+  "motif": "ondes",
+  "note": "Coordonnées en mètres, relevées sur plan_2d_salle01_energie_final.png à 85 px = 1 m (plan agrandi pour espacer les objets). x : vers l'est (droite du plan), z : vers le sud (bas du plan, côté entrée). Centre de la salle = 0,0. « zone » : où le visiteur se place pour découvrir l'objet (calculée automatiquement si absente).",
+  "objets": [
+    {
+      "numero": 1,
+      "modele": "assets/models/salle1/01-tokamak.glb",
+      "x": 0.0,
+      "z": -0.98,
+      "support": "podium",
+      "rayon": 1.45,
+      "taille": 2.6,
+      "zone": {
+        "x": 0,
+        "z": 2.6
+      }
+    },
+    {
+      "numero": 2,
+      "modele": "assets/models/salle1/02-batterie-solide.glb",
+      "x": -4.22,
+      "z": -4.55,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.7,
+      "saisissable": true
+    },
+    {
+      "numero": 3,
+      "modele": "assets/models/salle1/03-panneau-perovskite.glb",
+      "x": -5.85,
+      "z": -2.28,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.85,
+      "saisissable": true
+    },
+    {
+      "numero": 4,
+      "modele": "assets/models/salle1/04-eolienne-flottante.glb",
+      "x": -6.49,
+      "z": 0.65,
+      "support": "estrade",
+      "largeurSupport": 2.76,
+      "profondeurSupport": 1.75,
+      "taille": 1.9,
+      "zone": {
+        "x": -4.1,
+        "z": 0.65
+      }
+    },
+    {
+      "numero": 5,
+      "modele": "assets/models/salle1/05-route-recharge.glb",
+      "x": -4.3,
+      "z": 4.6,
+      "support": "sol",
+      "taille": 3.4,
+      "rotation": 0,
+      "zone": {
+        "x": -4.3,
+        "z": 4.6,
+        "sur": true
+      }
+    },
+    {
+      "numero": 6,
+      "modele": "assets/models/salle1/06-reservoir-hydrogene.glb",
+      "x": 5.19,
+      "z": -3.91,
+      "support": "socle",
+      "rayon": 0.6,
+      "taille": 0.95,
+      "saisissable": true
+    },
+    {
+      "numero": 7,
+      "modele": "assets/models/salle1/07-cable-supraconducteur.glb",
+      "x": 6.65,
+      "z": -1.64,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 0.9,
+      "saisissable": true
+    },
+    {
+      "numero": 8,
+      "modele": "assets/models/salle1/08-micro-reseau.glb",
+      "x": 6.98,
+      "z": 1.29,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.7,
+      "saisissable": true
+    },
+    {
+      "numero": 9,
+      "modele": "assets/models/salle1/09-dalle-energie.glb",
+      "x": 3.7,
+      "z": 4.5,
+      "support": "sol",
+      "taille": 2.1,
+      "zone": {
+        "x": 3.7,
+        "z": 4.5,
+        "sur": true
+      }
+    },
+    {
+      "numero": 10,
+      "modele": "assets/models/salle1/10-satellite-solaire.glb",
+      "x": 0.0,
+      "z": -4.59,
+      "support": "suspendu",
+      "hauteurAccroche": 3.1,
+      "taille": 2.4,
+      "zone": {
+        "x": 0,
+        "z": -5.6
+      }
+    }
+  ],
+  "plantes": [
+    {
+      "x": -2.54,
+      "z": -6.18,
+      "taille": 1.15
+    },
+    {
+      "x": -1.62,
+      "z": -5.85,
+      "taille": 0.85
+    },
+    {
+      "x": -8.12,
+      "z": 2.74,
+      "taille": 1.15
+    },
+    {
+      "x": 8.2,
+      "z": -6.6,
+      "taille": 1.0
+    },
+    {
+      "x": -8.2,
+      "z": -6.6,
+      "taille": 0.9
+    }
+  ]
+}
