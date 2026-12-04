@@ -255,6 +255,11 @@ function ouvrirFiche(o, salles) {
     <a class="pilule pilule-pleine" href="vr.html">Visite 3D / VR ↗</a>
   </div>`;
   const d = document.getElementById('fiche');
+  if (d.open) d.close();
+  // GSAP mesure l'élément la 1re fois en le déplaçant un instant dans la page : fait sur une fiche
+  // déjà ouverte, cela la sort du mode « modal » (elle part hors écran et la page semble bloquée).
+  // On le laisse donc mesurer AVANT l'ouverture.
+  if (ANIME) gsap.set(d, { y: 0, opacity: 1 });
   d.showModal();
   if (lenis) lenis.stop();
   d.addEventListener('close', () => lenis && lenis.start(), { once: true });
