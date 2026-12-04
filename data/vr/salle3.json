@@ -1,0 +1,166 @@
+{
+  "numero": 3,
+  "theme": "Santé",
+  "debut": 2034,
+  "fin": 2037,
+  "largeur": 18,
+  "profondeur": 15,
+  "hauteur": 5,
+  "motif": "battements",
+  "porteNord": "voile",
+  "voile": "Salle 05 · Transport et environnement : la suite de la visite est en préparation.",
+  "allee": {
+    "largeur": 1.6,
+    "longueur": 4.2
+  },
+  "note": "Coordonnées en mètres, relevées sur plan_2d_salle03_sante_final.png à 85 px = 1 m (même échelle et orientation que les salles 1 et 2). x : vers l'est, z : vers le sud (côté entrée, depuis le vestibule de la salle 2). Centre = 0,0. 27, 28 et 30 : posés sur un plateau au sol, découverts depuis le sud. 26 : en lévitation au-dessus du socle.",
+  "objets": [
+    {
+      "numero": 21,
+      "modele": "assets/models/salle3/21-coeur-imprime.glb",
+      "x": 0.0,
+      "z": -0.98,
+      "support": "podium",
+      "rayon": 1.45,
+      "taille": 1.4,
+      "zone": {
+        "x": 0,
+        "z": 2.6
+      }
+    },
+    {
+      "numero": 22,
+      "modele": "assets/models/salle3/22-bio-imprimante.glb",
+      "x": 6.65,
+      "z": -1.62,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 0.6,
+      "saisissable": true
+    },
+    {
+      "numero": 23,
+      "modele": "assets/models/salle3/23-exosquelette.glb",
+      "x": -6.49,
+      "z": 0.66,
+      "support": "estrade",
+      "largeurSupport": 2.76,
+      "profondeurSupport": 1.75,
+      "taille": 1.7,
+      "rotation": 90,
+      "zone": {
+        "x": -4.1,
+        "z": 0.66
+      }
+    },
+    {
+      "numero": 24,
+      "modele": "assets/models/salle3/24-main-bionique.glb",
+      "x": -4.23,
+      "z": -4.54,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.6,
+      "saisissable": true
+    },
+    {
+      "numero": 25,
+      "modele": "assets/models/salle3/25-scanner-portable.glb",
+      "x": -5.85,
+      "z": -2.27,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.45,
+      "saisissable": true
+    },
+    {
+      "numero": 26,
+      "modele": "assets/models/salle3/26-nanorobot.glb",
+      "x": 6.97,
+      "z": 1.31,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.55,
+      "flotte": 0.3,
+      "saisissable": true
+    },
+    {
+      "numero": 27,
+      "modele": "assets/models/salle3/27-injecteur-genique.glb",
+      "x": 2.75,
+      "z": 4.06,
+      "support": "plateau",
+      "cote": 1.55,
+      "taille": 0.6,
+      "saisissable": true,
+      "zone": {
+        "x": 2.75,
+        "z": 6.4
+      }
+    },
+    {
+      "numero": 28,
+      "modele": "assets/models/salle3/28-patch-sante.glb",
+      "x": 4.54,
+      "z": 4.06,
+      "support": "plateau",
+      "cote": 1.55,
+      "taille": 0.5,
+      "saisissable": true,
+      "zone": {
+        "x": 4.54,
+        "z": 6.4
+      }
+    },
+    {
+      "numero": 29,
+      "modele": "assets/models/salle3/29-cabine-diagnostic.glb",
+      "x": 2.91,
+      "z": -5.02,
+      "support": "sol",
+      "cercle": 1.0,
+      "taille": 2.3
+    },
+    {
+      "numero": 30,
+      "modele": "assets/models/salle3/30-implant-retinien.glb",
+      "x": 6.32,
+      "z": 4.06,
+      "support": "plateau",
+      "cote": 1.55,
+      "taille": 0.5,
+      "saisissable": true,
+      "zone": {
+        "x": 6.32,
+        "z": 6.4
+      }
+    }
+  ],
+  "plantes": [
+    {
+      "x": -2.54,
+      "z": -6.18,
+      "taille": 1.15
+    },
+    {
+      "x": -1.62,
+      "z": -5.85,
+      "taille": 0.85
+    },
+    {
+      "x": -8.12,
+      "z": 2.74,
+      "taille": 1.15
+    },
+    {
+      "x": 8.2,
+      "z": -6.6,
+      "taille": 1.0
+    },
+    {
+      "x": -8.2,
+      "z": -6.6,
+      "taille": 0.9
+    }
+  ]
+}

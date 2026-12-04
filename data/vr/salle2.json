@@ -7,8 +7,7 @@
   "profondeur": 15,
   "hauteur": 5,
   "motif": "circuits",
-  "porteNord": "voile",
-  "voile": "Salles 03 · Santé et 04 · Espace : la suite de la visite est en préparation.",
+  "porteNord": true,
   "allee": {
     "largeur": 1.6,
     "longueur": 4.2

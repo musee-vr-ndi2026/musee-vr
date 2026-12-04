@@ -81,6 +81,33 @@
   const identifiant = (nom) => nom.replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD')
     .replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 64);
 
+  // Mur construit à plat le long de X (face intérieure vers +z), puis tourné. Bandeau gris, plinthe et filet côté
+  // intérieur ; avecPorte : ouverture centrale de LARGEUR_PORTE × HAUTEUR_PORTE.
+  function murMusee(parent, position, rotation, longueur, H, avecPorte) {
+    const g = creer(parent, 'a-entity', { position, rotation: `0 ${rotation} 0` });
+    const segments = avecPorte
+      ? [[-(longueur + LARGEUR_PORTE) / 4, (longueur - LARGEUR_PORTE) / 2], [(longueur + LARGEUR_PORTE) / 4, (longueur - LARGEUR_PORTE) / 2]]
+      : [[0, longueur]];
+    segments.forEach(([x, l]) => {
+      const mur = creer(g, 'a-box', { position: `${x} ${H / 2} 0`, width: l, height: H, depth: EPAISSEUR,
+        material: `color: ${COULEURS.mur}; roughness: 0.95` });
+      texturer(mur, textureEnduit(COULEURS.mur), l / 3, H / 3);
+      const bandeau = creer(g, 'a-plane', { position: `${x} ${HAUT_BANDEAU / 2} ${EPAISSEUR / 2 + 0.005}`, width: l, height: HAUT_BANDEAU,
+        material: `color: ${COULEURS.bandeau}; roughness: 0.95` });
+      texturer(bandeau, textureEnduit(COULEURS.bandeau), l / 3, HAUT_BANDEAU / 3);
+      // Plinthe anthracite au pied du mur
+      creer(g, 'a-box', { position: `${x} 0.05 ${EPAISSEUR / 2 + 0.012}`, width: l, height: 0.1, depth: 0.02,
+        material: 'color: #6a6762; roughness: 0.7' });
+      creer(g, 'a-plane', { position: `${x} ${HAUT_BANDEAU} ${EPAISSEUR / 2 + 0.007}`, width: l, height: 0.025,
+        material: `shader: flat; color: ${COULEURS.filet}` });
+    });
+    if (avecPorte) {
+      const h = H - HAUTEUR_PORTE;
+      creer(g, 'a-box', { position: `0 ${HAUTEUR_PORTE + h / 2} 0`, width: LARGEUR_PORTE, height: h, depth: EPAISSEUR,
+        material: `color: ${COULEURS.mur}; roughness: 0.95` });
+    }
+  }
+
   AFRAME.registerComponent('salle-musee', {
     schema: {
       src: { type: 'string' },
@@ -122,8 +149,9 @@
 
       // Motif mural de la salle (Énergie : ondes, Informatique et IA : circuits), sur la moitié droite du mur nord
       // (à droite de la porte s'il y en a une) et sur le mur est
-      if (s.motif === 'ondes' || s.motif === 'circuits') {
-        const textureMotif = s.motif === 'ondes' ? Texte.ondes(2048, 512) : Texte.circuits(2048, 512);
+      const MOTIFS = { ondes: Texte.ondes, circuits: Texte.circuits, battements: Texte.battements };
+      if (MOTIFS[s.motif]) {
+        const textureMotif = MOTIFS[s.motif](2048, 512);
         const motif = (pos, rot, largeur) => {
           const p = creer(racine, 'a-plane', { position: pos, rotation: rot, width: largeur, height: largeur / 4,
             material: 'shader: flat; transparent: true; opacity: 0.9' });
@@ -198,32 +226,7 @@
       Texte.appliquer(insc, Texte.inscription(`SALLE ${String(s.numero).padStart(2, '0')} · ${s.debut} — ${s.fin}`, s.theme));
     },
 
-    // Mur construit à plat le long de X (face intérieure vers +z), puis tourné. Bandeau gris et filet côté salle.
-    mur: function (parent, position, rotation, longueur, H, avecPorte) {
-      const g = creer(parent, 'a-entity', { position, rotation: `0 ${rotation} 0` });
-      const segments = avecPorte
-        ? [[-(longueur + LARGEUR_PORTE) / 4, (longueur - LARGEUR_PORTE) / 2], [(longueur + LARGEUR_PORTE) / 4, (longueur - LARGEUR_PORTE) / 2]]
-        : [[0, longueur]];
-      segments.forEach(([x, l]) => {
-        const mur = creer(g, 'a-box', { position: `${x} ${H / 2} 0`, width: l, height: H, depth: EPAISSEUR,
-          material: `color: ${COULEURS.mur}; roughness: 0.95` });
-        texturer(mur, textureEnduit(COULEURS.mur), l / 3, H / 3);
-        const bandeau = creer(g, 'a-plane', { position: `${x} ${HAUT_BANDEAU / 2} ${EPAISSEUR / 2 + 0.005}`, width: l, height: HAUT_BANDEAU,
-          material: `color: ${COULEURS.bandeau}; roughness: 0.95` });
-        texturer(bandeau, textureEnduit(COULEURS.bandeau), l / 3, HAUT_BANDEAU / 3);
-        // Plinthe anthracite au pied du mur
-        creer(g, 'a-box', { position: `${x} 0.05 ${EPAISSEUR / 2 + 0.012}`, width: l, height: 0.1, depth: 0.02,
-          material: 'color: #6a6762; roughness: 0.7' });
-        creer(g, 'a-plane', { position: `${x} ${HAUT_BANDEAU} ${EPAISSEUR / 2 + 0.007}`, width: l, height: 0.025,
-          material: `shader: flat; color: ${COULEURS.filet}` });
-      });
-      if (avecPorte) {
-        const h = H - HAUTEUR_PORTE;
-        creer(g, 'a-box', { position: `0 ${HAUTEUR_PORTE + h / 2} 0`, width: LARGEUR_PORTE, height: h, depth: EPAISSEUR,
-          material: `color: ${COULEURS.mur}; roughness: 0.95` });
-      }
-    },
-
+    mur: function (parent, position, rotation, longueur, H, avecPorte) { murMusee(parent, position, rotation, longueur, H, avecPorte); },
     // Trois puits de lumière rectangulaires au plafond (comme sur les images de la DA)
     puitsDeLumiere: function (parent, W, D, H) {
       [-W / 3.2, 0, W / 3.2].forEach((x) => {
@@ -266,6 +269,15 @@
         hauteurPose = h + 0.06;
       } else if (o.support === 'sol') {
         hauteurPose = 0.005;
+        if (o.cercle) this.cercle(groupe, o.cercle);
+      } else if (o.support === 'plateau') {
+        // Plateau bas posé au sol (carré clair à bord anthracite), pour les petits objets « au sol »
+        const c = o.cote || 1.5;
+        creer(groupe, 'a-box', { width: c, depth: c, height: 0.1, position: '0 0.05 0',
+          material: `color: ${COULEURS.dessus}; roughness: 0.6` });
+        creer(groupe, 'a-box', { width: c - 0.08, depth: c - 0.08, height: 0.012, position: '0 0.106 0',
+          material: 'color: #e6dccb; roughness: 0.85' });
+        hauteurPose = 0.112;
       } else if (o.support === 'suspendu') {
         hauteurPose = o.hauteurAccroche;
         // Deux câbles fins jusqu'au plafond
@@ -276,7 +288,8 @@
       }
 
       // Le modèle : dans un conteneur (qui peut être saisi), lui-même dans un pivot (rotation propre au modèle)
-      const conteneur = creer(groupe, 'a-entity', { position: `0 ${hauteurPose} 0`, class: 'cliquable' });
+      // « flotte » : l'objet est présenté en lévitation au-dessus de son support (ex. nanorobot)
+      const conteneur = creer(groupe, 'a-entity', { position: `0 ${hauteurPose + (o.flotte || 0)} 0`, class: 'cliquable' });
       const pivot = creer(conteneur, 'a-entity', { rotation: `0 ${o.rotation || 0} 0` });
       creer(pivot, 'a-entity', {
         'gltf-model': `url(${o.modele})`,
@@ -296,6 +309,8 @@
       if (o.support === 'socle') return o.rayon + 0.35;
       if (o.support === 'podium') return o.rayon + 0.75;
       if (o.support === 'estrade') return Math.max(o.largeurSupport, o.profondeurSupport) / 2;
+      if (o.support === 'plateau') return (o.cote || 1.5) / 2;
+      if (o.support === 'sol' && o.cercle) return o.cercle;
       if (o.support === 'suspendu') return 0.9;
       return o.taille / 2;
     },
@@ -328,6 +343,10 @@
       if (o.zone && o.zone.sur) {
         // Objet sur lequel on marche (route, dalles) : pupitre au bord nord de l'objet, face au sud
         px = o.x; pz = o.z - (o.taille / 2 + 0.45);
+      } else if (o.support === 'plateau') {
+        // Objet bas posé au sol : pupitre au bord du plateau, côté visiteur, pour que la fiche ne cache pas l'objet
+        const r = this.encombrement(o) + 0.15;
+        px = o.x - fx * r; pz = o.z - fz * r;
       } else {
         px = zx + fx * 0.65; pz = zz + fz * 0.65;
       }
@@ -402,6 +421,67 @@
         '• Approchez-vous d\'un objet pour lire sa fiche',
         '• PC : ZQSD + souris, clic sur un objet'
       ]));
+    }
+  });
+
+  /*
+   * Composant "vestibule-musee" : pièce de passage entre une salle et les deux salles suivantes (plan général :
+   * salle 02 → salles 03 Santé à gauche et 04 Espace à droite). Origine = bord sud (mur nord de la salle précédente),
+   * la pièce s'étend vers le nord sur « profondeur ». Les murs sont construits seulement là où il n'y a pas déjà une salle.
+   *   salles : centres (x) des salles déjà construites au nord ; attente : centre (x) d'une salle pas encore faite,
+   *   remplacée par une porte voilée « Prochainement » et son inscription.
+   */
+  AFRAME.registerComponent('vestibule-musee', {
+    schema: {
+      largeur: { default: 23 },
+      profondeur: { default: 5 },
+      hauteur: { default: 5 },
+      largeurSalle: { default: 18 },       // largeur intérieure des salles (mur sud de la salle précédente compris)
+      salles: { type: 'array', default: [] },
+      attente: { type: 'number', default: NaN },
+      titreAttente: { default: '' },
+      themeAttente: { default: '' }
+    },
+    init: function () {
+      const d = this.data, L = d.largeur, P = d.profondeur, H = d.hauteur;
+      const demiSalle = (d.largeurSalle + EPAISSEUR) / 2;
+      const el = this.el;
+
+      const sol = creer(el, 'a-plane', { class: 'sol', position: `0 0 ${-P / 2}`, rotation: '-90 0 0', width: L, height: P,
+        material: `color: ${COULEURS.sol}; roughness: 0.9` });
+      texturer(sol, textureSol(), L / 2.4, P / 2.4);
+      creer(el, 'a-plane', { position: `0 ${H} ${-P / 2}`, rotation: '90 0 0', width: L, height: P,
+        material: `color: ${COULEURS.plafond}; side: double` });
+      [-L / 3, 0, L / 3].forEach((x) => creer(el, 'a-plane', { position: `${x} ${H - 0.02} ${-P / 2}`, rotation: '90 0 0',
+        width: 2.5, height: P * 0.45, material: 'shader: flat; color: #ffffff; side: double' }));
+
+      // Morceaux de mur sur [a, b] privé des intervalles occupés par des salles
+      const morceaux = (occupes) => {
+        let libres = [[-L / 2, L / 2]];
+        occupes.forEach(([a, b]) => {
+          libres = libres.flatMap(([x0, x1]) => [[x0, Math.min(x1, a)], [Math.max(x0, b), x1]]).filter(([x0, x1]) => x1 - x0 > 0.01);
+        });
+        return libres;
+      };
+      // Sud : la salle précédente (centrée en x = 0) ; nord : les salles déjà construites
+      morceaux([[-demiSalle, demiSalle]]).forEach(([a, b]) => murMusee(el, `${(a + b) / 2} 0 0`, 180, b - a, H, false));
+      const salles = d.salles.map(Number);
+      morceaux(salles.map((x) => [x - demiSalle, x + demiSalle])).forEach(([a, b]) => murMusee(el, `${(a + b) / 2} 0 ${-P}`, 0, b - a, H, false));
+      murMusee(el, `${L / 2} 0 ${-P / 2}`, -90, P, H, false);
+      murMusee(el, `${-L / 2} 0 ${-P / 2}`, 90, P, H, false);
+
+      // Salle pas encore construite : porte voilée + inscription au-dessus
+      if (!Number.isNaN(d.attente)) {
+        const z = -P + EPAISSEUR / 2 + 0.012;
+        creer(el, 'a-plane', { position: `${d.attente} ${HAUTEUR_PORTE / 2} ${z}`, width: LARGEUR_PORTE, height: HAUTEUR_PORTE,
+          material: 'shader: flat; color: #f7f6f3' });
+        const p = creer(el, 'a-plane', { position: `${d.attente} 1.55 ${z + 0.01}`, width: 1.9, height: 1.07,
+          material: 'shader: flat; transparent: true' });
+        Texte.appliquer(p, Texte.blocClair('Prochainement', ['Cette salle est en préparation.']));
+        const insc = creer(el, 'a-plane', { position: `${d.attente} ${HAUTEUR_PORTE + 0.6} ${z + 0.01}`, width: 3.6, height: 0.9,
+          material: 'shader: flat; transparent: true' });
+        Texte.appliquer(insc, Texte.inscription(d.titreAttente, d.themeAttente));
+      }
     }
   });
 

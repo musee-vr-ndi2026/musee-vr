@@ -266,5 +266,36 @@ window.Texte = (function () {
     return c;
   }
 
-  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits };
+  // Motif mural : tracé d'électrocardiogramme (salle Santé) — une ligne fine, des battements réguliers
+  // d'amplitude variable (P, QRS, T), comme sur l'image de la salle.
+  function battements(l, h) {
+    const c = canvas(l || 2048, h || 512);
+    const ctx = c.getContext('2d');
+    const y0 = c.height * 0.62;
+    const amplitudes = [0.75, 0.55, 0.95, 0.6, 0.85, 0.5, 0.7];
+    ctx.strokeStyle = 'rgba(70, 70, 70, 0.7)';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    const periode = c.width / amplitudes.length;
+    amplitudes.forEach((a, i) => {
+      const x = i * periode + periode * 0.3;
+      const H = c.height * 0.55 * a;
+      ctx.lineTo(x, y0);
+      ctx.quadraticCurveTo(x + 22, y0 - 26, x + 44, y0);          // onde P
+      ctx.lineTo(x + 64, y0);
+      ctx.lineTo(x + 74, y0 + 22);                                 // Q
+      ctx.lineTo(x + 90, y0 - H);                                  // R
+      ctx.lineTo(x + 106, y0 + 40);                                // S
+      ctx.lineTo(x + 118, y0);
+      ctx.lineTo(x + 150, y0);
+      ctx.quadraticCurveTo(x + 185, y0 - 55 * a, x + 220, y0);    // onde T
+    });
+    ctx.lineTo(c.width, y0);
+    ctx.stroke();
+    return c;
+  }
+
+  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits, battements };
 })();
