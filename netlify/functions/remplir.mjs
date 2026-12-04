@@ -13,6 +13,11 @@
  * Variables d'environnement Netlify : NVIDIA_API_KEY, DATABASE_URL, REMPLIR_MOT_DE_PASSE
  */
 import { neon } from "@neondatabase/serverless";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+// Comparaison du mot de passe en temps constant (ne révèle rien par la durée de la réponse)
+const empreinte = (t) => createHash("sha256").update(String(t)).digest();
+const memeMotDePasse = (recu, attendu) => timingSafeEqual(empreinte(recu), empreinte(attendu));
 
 const NVIDIA = "https://integrate.api.nvidia.com/v1";
 const MODELE_EMBED = process.env.MODELE_EMBED || "nvidia/nemotron-3.5-embed-1b"; // le MÊME que guide.mjs
@@ -132,7 +137,9 @@ export default async (req) => {
     // POST = on remplit, seulement avec le bon mot de passe
     const attendu = process.env.REMPLIR_MOT_DE_PASSE;
     if (!attendu) return json({ detail: "REMPLIR_MOT_DE_PASSE n'est pas réglé dans Netlify" }, 500);
-    if (req.headers.get("x-mot-de-passe") !== attendu) return json({ detail: "Mot de passe incorrect" }, 401);
+    if (!memeMotDePasse(req.headers.get("x-mot-de-passe") || "", attendu)) {
+      return json({ detail: "Mot de passe incorrect" }, 401);
+    }
 
     const vecs = await vecteurs(morceaux.map((m) => m.contenu));
 
@@ -158,8 +165,12 @@ export default async (req) => {
     return json({ ok: true, ranges: morceaux.length, sujets: morceaux.map((m) => m.oeuvre_id || m.source) });
   } catch (e) {
     console.error("[remplir]", e);
-    return json({ detail: "Échec du remplissage : " + e.message }, 502);
+    return json({ detail: "Échec du remplissage (détails dans les journaux Netlify)." }, 502); // pas de détail technique en public
   }
 };
 
-export const config = { path: "/api/remplir" };
+// Limite anti-abus : empêche de tester des mots de passe en rafale
+export const config = {
+  path: "/api/remplir",
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ["ip", "domain"] },
+};

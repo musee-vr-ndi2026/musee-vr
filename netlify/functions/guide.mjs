@@ -26,18 +26,25 @@ const CONSIGNE = "Tu es le guide d'un musée virtuel. Réponds en français, de 
   "courte (5 phrases maximum), sans mise en forme Markdown, en t'appuyant UNIQUEMENT sur le " +
   "contexte fourni. Si la réponse n'est pas dans le contexte, dis honnêtement que tu ne sais pas.";
 
-// CORS : autorise les pages hors Netlify (GitHub Pages, localhost) à appeler le guide
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+// CORS : seuls les sites du musée ont le droit d'appeler le guide depuis un navigateur
+// (avant : "*", n'importe quel site pouvait l'utiliser et consommer notre quota NVIDIA).
+const ORIGINES_AUTORISEES = new Set([
+  "https://musee-vr.netlify.app",
+  "https://musee-vr-ndi2026.github.io",
+  "http://localhost:8000", "http://127.0.0.1:8000",
+  "http://localhost:8040", "http://127.0.0.1:8040",
+]);
+const corsPour = (origine) => ORIGINES_AUTORISEES.has(origine)
+  ? { "Access-Control-Allow-Origin": origine, "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600", "Vary": "Origin" }
+  : { "Vary": "Origin" };
 
-// Petit utilitaire : renvoyer du JSON
-const json = (donnees, statut = 200) =>
+// Petit utilitaire : renvoyer du JSON (avec les en-têtes CORS de la requête en cours)
+const jsonAvec = (cors) => (donnees, statut = 200) =>
   new Response(JSON.stringify(donnees), {
     status: statut,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS },
+    headers: { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff",
+               "Cache-Control": "no-store", ...cors },
   });
 
 // Appel à l'API NVIDIA (même format qu'OpenAI)
@@ -58,6 +65,11 @@ async function nvidia(chemin, corps, delaiMs = 10000) {
 
 export default async (req) => {
   // 0. Vérifications
+  const origine = req.headers.get("origin");
+  const CORS = corsPour(origine);
+  const json = jsonAvec(CORS);
+  // Appel depuis un navigateur sur un site qui n'est pas le nôtre : refusé
+  if (origine && !ORIGINES_AUTORISEES.has(origine)) return json({ detail: "Origine non autorisée" }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ detail: "Utilise POST avec {question}" }, 405);
   let corps;
@@ -66,7 +78,9 @@ export default async (req) => {
   if (question.length < 2 || question.length > 500) {
     return json({ detail: "La question doit faire entre 2 et 500 caractères" }, 400);
   }
-  const oeuvreId = corps.oeuvre_id || null;
+  // oeuvre_id : uniquement un identifiant simple (lettres, chiffres, tirets), sinon ignoré
+  const oeuvreId = typeof corps.oeuvre_id === "string" && /^[a-z0-9-]{1,64}$/.test(corps.oeuvre_id)
+    ? corps.oeuvre_id : null;
 
   try {
     // 1. La question devient un vecteur (1024 nombres)
@@ -139,4 +153,8 @@ export default async (req) => {
 };
 
 // Netlify : cette fonction répond à l'adresse /api/guide
-export const config = { path: "/api/guide" };
+// Limite anti-abus (par adresse IP) : chaque question consomme du quota NVIDIA
+export const config = {
+  path: "/api/guide",
+  rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ["ip", "domain"] },
+};
