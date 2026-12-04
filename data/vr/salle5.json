@@ -1,0 +1,157 @@
+{
+  "numero": 5,
+  "theme": "Transport et environnement",
+  "debut": 2042,
+  "fin": 2046,
+  "largeur": 18,
+  "profondeur": 15,
+  "hauteur": 5,
+  "motif": "feuilles",
+  "motifNord": false,
+  "porteNord": "voile",
+  "voileTitre": "Fin de la visite",
+  "voile": "Merci de votre visite au Musée 2046. Cinq salles, cinquante objets : à vous d'imaginer la suite.",
+  "allee": {
+    "largeur": 1.6,
+    "longueur": 4.2
+  },
+  "note": "Coordonnées en mètres, relevées sur plan_2d_salle05_transport_final.png à 85 px = 1 m (même échelle et orientation que les autres salles). x : vers l'est, z : vers le sud (côté entrée, depuis le vestibule des salles 3 et 4). Centre = 0,0. Motif seulement sur le mur est (comme sur le plan). Le drone (48) est livré avec un sol de 48 m, retiré (« masquer »).",
+  "objets": [
+    {
+      "numero": 41,
+      "modele": "assets/models/salle5/41-voiture-sans-volant.glb",
+      "x": 0.0,
+      "z": -0.98,
+      "support": "podium",
+      "rayon": 1.45,
+      "taille": 2.4,
+      "zone": {
+        "x": 0,
+        "z": 2.6
+      }
+    },
+    {
+      "numero": 42,
+      "modele": "assets/models/salle5/42-avion-hydrogene.glb",
+      "x": -6.49,
+      "z": 0.66,
+      "support": "estrade",
+      "largeurSupport": 2.76,
+      "profondeurSupport": 1.75,
+      "taille": 2.6,
+      "zone": {
+        "x": -4.1,
+        "z": 0.66
+      },
+      "rotation": 90
+    },
+    {
+      "numero": 43,
+      "modele": "assets/models/salle5/43-taxi-volant.glb",
+      "x": -4.23,
+      "z": -4.21,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.9,
+      "saisissable": true
+    },
+    {
+      "numero": 44,
+      "modele": "assets/models/salle5/44-train-magnetique.glb",
+      "x": 4.04,
+      "z": -6.09,
+      "support": "estrade",
+      "largeurSupport": 4.3,
+      "profondeurSupport": 0.7,
+      "taille": 4.0,
+      "zone": {
+        "x": 3.4,
+        "z": -4.4
+      }
+    },
+    {
+      "numero": 45,
+      "modele": "assets/models/salle5/45-capteur-co2.glb",
+      "x": 6.64,
+      "z": -1.29,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 0.9,
+      "saisissable": true
+    },
+    {
+      "numero": 46,
+      "modele": "assets/models/salle5/46-ferme-verticale.glb",
+      "x": 5.35,
+      "z": -3.56,
+      "support": "socle",
+      "rayon": 0.7,
+      "taille": 1.4
+    },
+    {
+      "numero": 47,
+      "modele": "assets/models/salle5/47-bioreacteur-viande.glb",
+      "x": -5.85,
+      "z": -2.11,
+      "support": "socle",
+      "rayon": 0.65,
+      "taille": 0.6,
+      "saisissable": true
+    },
+    {
+      "numero": 48,
+      "modele": "assets/models/salle5/48-drone-reforestation.glb",
+      "x": -4.56,
+      "z": 4.55,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.8,
+      "masquer": [
+        "Sol.001"
+      ],
+      "saisissable": true
+    },
+    {
+      "numero": 49,
+      "modele": "assets/models/salle5/49-station-dessalement.glb",
+      "x": 4.21,
+      "z": 4.55,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.7,
+      "saisissable": true
+    },
+    {
+      "numero": 50,
+      "modele": "assets/models/salle5/50-velo-autonome.glb",
+      "x": 6.97,
+      "z": 1.46,
+      "support": "socle",
+      "rayon": 0.75,
+      "taille": 0.9,
+      "saisissable": true
+    }
+  ],
+  "plantes": [
+    {
+      "x": -2.55,
+      "z": -5.67,
+      "taille": 1.1
+    },
+    {
+      "x": -1.63,
+      "z": -5.34,
+      "taille": 0.8
+    },
+    {
+      "x": -8.12,
+      "z": 2.76,
+      "taille": 1.1
+    },
+    {
+      "x": -8.2,
+      "z": -6.6,
+      "taille": 0.9
+    }
+  ]
+}

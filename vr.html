@@ -58,7 +58,8 @@
     <a-light type="hemisphere" color="#ffffff" ground-color="#b9b5ad" intensity="1.1"></a-light>
     <a-light type="directional" color="#fffaf2" intensity="1.1" position="-3 8 4"></a-light>
 
-    <!-- ===== Le musée : hall d'entrée, salle 01 Énergie, couloir, salle 02 Informatique et IA, vestibule, salle 03 Santé
+    <!-- ===== Le musée : hall d'entrée, salle 01 Énergie, couloir, salle 02 Informatique et IA, vestibule, salles 03 Santé et 04 Espace,
+         vestibule, salle 05 Transport et environnement
          (plans : data/vr/salleN.json, fiches : data/objets.json). Salle 02 = 15 m (salle 01) + 4 m (couloir) plus au nord ;
          vestibule de 5 m ; salles 03 et 04 côte à côte (centres à x = ∓9,65). ===== -->
     <a-entity id="salle-1" salle-musee="src: data/vr/salle1.json; hall: true"></a-entity>
@@ -68,6 +69,10 @@
       vestibule-musee="largeur: 23; profondeur: 5; salles: -9.65, 9.65"></a-entity>
     <a-entity id="salle-3" salle-musee="src: data/vr/salle3.json" position="-9.65 0 -39"></a-entity>
     <a-entity id="salle-4" salle-musee="src: data/vr/salle4.json" position="9.65 0 -39"></a-entity>
+    <!-- Vestibule au nord des salles 03 et 04 (leurs portes nord à x = ∓9,65), puis salle 05 au centre -->
+    <a-entity id="vestibule-3-4" position="0 0 -54"
+      vestibule-musee="largeur: 23; profondeur: 5; sallesSud: -9.65, 9.65; salles: 0"></a-entity>
+    <a-entity id="salle-5" salle-musee="src: data/vr/salle5.json" position="0 0 -59"></a-entity>
   </a-scene>
 
   <script>

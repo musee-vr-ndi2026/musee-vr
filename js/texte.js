@@ -321,5 +321,36 @@ window.Texte = (function () {
     return c;
   }
 
-  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits, battements, orbites };
+  // Motif mural : souffle de vent et feuilles (salle Transport et environnement) — longues lignes fluides
+  // et quelques feuilles dessinées au trait, comme sur l'image de la salle.
+  function feuilles(l, h) {
+    const c = canvas(l || 2048, h || 512);
+    const ctx = c.getContext('2d');
+    ctx.strokeStyle = 'rgba(80, 85, 75, 0.5)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 9; k++) {
+      const y0 = c.height * (0.2 + k * 0.075);
+      ctx.beginPath();
+      for (let x = 0; x <= c.width; x += 8) {
+        const t = x / c.width;
+        const y = y0 + Math.sin(t * Math.PI * 2.2 + k * 0.5) * c.height * 0.12 * (0.5 + t);
+        if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    const feuille = (x, y, taille, angle) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(taille * 0.5, -taille * 0.45, taille, 0);
+      ctx.quadraticCurveTo(taille * 0.5, taille * 0.45, 0, 0);
+      ctx.moveTo(0, 0); ctx.lineTo(taille * 0.9, 0);             // nervure
+      ctx.stroke(); ctx.restore();
+    };
+    [[0.18, 0.3, 70, -0.5], [0.33, 0.7, 55, 0.4], [0.5, 0.25, 80, -0.2], [0.64, 0.65, 60, 0.6],
+      [0.78, 0.35, 75, -0.7], [0.9, 0.72, 50, 0.3]].forEach(([x, y, t, a]) => feuille(x * c.width, y * c.height, t, a));
+    return c;
+  }
+
+  return { canvas, ecrire, appliquer, panneau, cartel, bloc, annee, fiche, cartelClair, blocClair, inscription, ondes, circuits, battements, orbites, feuilles };
 })();

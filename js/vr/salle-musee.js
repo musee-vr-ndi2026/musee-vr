@@ -149,7 +149,7 @@
 
       // Motif mural de la salle (Énergie : ondes, Informatique et IA : circuits), sur la moitié droite du mur nord
       // (à droite de la porte s'il y en a une) et sur le mur est
-      const MOTIFS = { ondes: Texte.ondes, circuits: Texte.circuits, battements: Texte.battements, orbites: Texte.orbites };
+      const MOTIFS = { ondes: Texte.ondes, circuits: Texte.circuits, battements: Texte.battements, orbites: Texte.orbites, feuilles: Texte.feuilles };
       if (MOTIFS[s.motif]) {
         const textureMotif = MOTIFS[s.motif](2048, 512);
         const motif = (pos, rot, largeur) => {
@@ -159,7 +159,7 @@
         };
         const debut = s.porteNord ? LARGEUR_PORTE / 2 + 0.4 : 0.15;   // le motif ne passe pas au-dessus de la porte
         const largeurNord = Math.min(W / 2 - 0.15 - debut, 8);
-        motif(`${debut + largeurNord / 2} 2.45 ${-D / 2 + EPAISSEUR / 2 + 0.01}`, '0 0 0', largeurNord);
+        if (s.motifNord !== false) motif(`${debut + largeurNord / 2} 2.45 ${-D / 2 + EPAISSEUR / 2 + 0.01}`, '0 0 0', largeurNord);
         motif(`${W / 2 - EPAISSEUR / 2 - 0.01} 2.45 0`, '0 -90 0', D - 0.6);
       }
 
@@ -167,7 +167,7 @@
       if (s.allee) this.allee(racine, s.allee, D);
 
       // Suite de la visite au nord : couloir vers la salle suivante, ou voile « prochainement »
-      if (s.porteNord === 'voile') this.voile(racine, D, s.voile);
+      if (s.porteNord === 'voile') this.voile(racine, D, s.voile, s.voileTitre);
       else if (s.porteNord && s.couloirNord) this.couloir(racine, D, H, s.couloirNord);
 
       // Objets et plantes
@@ -209,13 +209,13 @@
     },
 
     // Porte nord fermée par un voile clair : la suite de la visite est en préparation
-    voile: function (parent, D, texte) {
+    voile: function (parent, D, texte, titre) {
       const z = -D / 2 - EPAISSEUR / 2 + 0.02;
       creer(parent, 'a-plane', { position: `0 ${HAUTEUR_PORTE / 2} ${z}`, width: LARGEUR_PORTE, height: HAUTEUR_PORTE,
         material: 'shader: flat; color: #f7f6f3; opacity: 0.92; transparent: true' });
       const p = creer(parent, 'a-plane', { position: `0 1.55 ${z + 0.01}`, width: 1.9, height: 1.07,
         material: 'shader: flat; transparent: true' });
-      Texte.appliquer(p, Texte.blocClair('Prochainement', [texte || 'La suite de la visite est en préparation.']));
+      Texte.appliquer(p, Texte.blocClair(titre || 'Prochainement', [texte || 'La suite de la visite est en préparation.']));
     },
 
     // Inscription au-dessus de la porte d'entrée, côté extérieur : « SALLE 02 · 2030 — 2033 / Informatique et IA »
@@ -293,7 +293,7 @@
       const pivot = creer(conteneur, 'a-entity', { rotation: `0 ${o.rotation || 0} 0` });
       creer(pivot, 'a-entity', {
         'gltf-model': `url(${o.modele})`,
-        'ajuster-modele': `taille: ${o.taille}`
+        'ajuster-modele': `taille: ${o.taille}${o.masquer ? `; masquer: ${o.masquer.join(', ')}` : ''}`
       });
       if (o.saisissable) {
         conteneur.classList.add('saisissable');
@@ -438,6 +438,7 @@
       hauteur: { default: 5 },
       largeurSalle: { default: 18 },       // largeur intérieure des salles (mur sud de la salle précédente compris)
       salles: { type: 'array', default: [] },
+      sallesSud: { type: 'array', default: ['0'] },   // centres (x) des salles d'où l'on vient (mur sud)
       attente: { type: 'number', default: NaN },
       titreAttente: { default: '' },
       themeAttente: { default: '' }
@@ -463,8 +464,8 @@
         });
         return libres;
       };
-      // Sud : la salle précédente (centrée en x = 0) ; nord : les salles déjà construites
-      morceaux([[-demiSalle, demiSalle]]).forEach(([a, b]) => murMusee(el, `${(a + b) / 2} 0 0`, 180, b - a, H, false));
+      // Sud : les salles d'où l'on vient ; nord : les salles déjà construites
+      morceaux(d.sallesSud.map(Number).map((x) => [x - demiSalle, x + demiSalle])).forEach(([a, b]) => murMusee(el, `${(a + b) / 2} 0 0`, 180, b - a, H, false));
       const salles = d.salles.map(Number);
       morceaux(salles.map((x) => [x - demiSalle, x + demiSalle])).forEach(([a, b]) => murMusee(el, `${(a + b) / 2} 0 ${-P}`, 0, b - a, H, false));
       murMusee(el, `${L / 2} 0 ${-P / 2}`, -90, P, H, false);

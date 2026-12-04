@@ -7,8 +7,7 @@
   "profondeur": 15,
   "hauteur": 5,
   "motif": "battements",
-  "porteNord": "voile",
-  "voile": "Salle 05 · Transport et environnement : la suite de la visite est en préparation.",
+  "porteNord": true,
   "allee": {
     "largeur": 1.6,
     "longueur": 4.2

@@ -33,6 +33,7 @@ function refletMusee(renderer) {
 AFRAME.registerComponent('ajuster-modele', {
   schema: {
     taille: { default: 1 },
+    masquer: { type: 'array', default: [] },     // pièces du modèle à retirer (ex. un grand sol livré avec l'objet)
     mode: { default: 'max', oneOf: ['max', 'horizontal', 'hauteur'] }
   },
 
@@ -48,6 +49,15 @@ AFRAME.registerComponent('ajuster-modele', {
   ajuster: function () {
     const racine = this.el.getObject3D('mesh');
     if (!racine) return;
+    // Retire les pièces demandées (noms comparés sans ponctuation : « Sol.001 » devient « Sol001 » au chargement)
+    if (this.data.masquer.length) {
+      const nettoyer = (n) => (n || '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+      const cibles = this.data.masquer.map(nettoyer);
+      const aRetirer = [];
+      racine.traverse((o) => { if (cibles.includes(nettoyer(o.name))) aRetirer.push(o); });
+      aRetirer.forEach((o) => o.parent && o.parent.remove(o));
+    }
+
     racine.position.set(0, 0, 0);
     racine.scale.set(1, 1, 1);
     racine.updateMatrixWorld(true);

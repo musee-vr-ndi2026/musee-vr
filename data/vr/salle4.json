@@ -7,8 +7,7 @@
   "profondeur": 15,
   "hauteur": 5,
   "motif": "orbites",
-  "porteNord": "voile",
-  "voile": "Salle 05 · Transport et environnement : la suite de la visite est en préparation.",
+  "porteNord": true,
   "note": "Coordonnées en mètres, relevées sur plan_2d_salle04_espace_final.png à 85 px = 1 m (même échelle et orientation que les autres salles). x : vers l'est, z : vers le sud (côté entrée, depuis le vestibule). Centre = 0,0. Pas d'allée d'entrée sur ce plan. Rover (32) et télescope (35) sur socles bas, comme sur l'image de la salle.",
   "objets": [
     {
